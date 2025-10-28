@@ -29,10 +29,12 @@ std::string TemplateLookup::parseValue(const std::string& text, std::size_t& pos
         value.push_back(text[pos]);
         ++pos;
     }
+
     // advance past the closing quote if present
     if (pos < n && text[pos] == '\"') {
         ++pos;
     }
+
     return value;
 }
 
@@ -60,6 +62,7 @@ void TemplateLookup::fetchTemplates()
             // no matching value; stop processing
             break;
         }
+
         std::string value = parseValue(text, pos);
 
         if (!key.empty() || !value.empty()) {

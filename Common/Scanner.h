@@ -54,6 +54,6 @@ private:
 
 private:
 	std::ifstream mFile;
-	std::string    mFilename;
-	std::string    mText;
+	std::string   mFilename;
+	std::string   mText;
 };

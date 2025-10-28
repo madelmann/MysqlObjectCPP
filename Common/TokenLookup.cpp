@@ -27,9 +27,8 @@ std::vector<TokenEntity> TokenLookup::getTokens(MYSQL* db, const std::string& da
     //std::cout << "Executing query: " << query << std::endl;
 
     if (mysql_query(db, query.c_str()) != 0) {
-        const char* err = mysql_error(db);
-        //throw std::runtime_error(std::string("TokenLookup::getTokens: mysql_query failed: ") + (err ? err : "unknown error"));
-        std::cout << "TokenLookup::getTokens: mysql_query failed: " << (err ? err : "unknown error") << std::endl;
+        //const char* err = mysql_error(db);
+        //std::cout << "TokenLookup::getTokens: mysql_query failed: " << (err ? err : "unknown error") << std::endl;
         return tokens;
     }
 
@@ -48,7 +47,7 @@ std::vector<TokenEntity> TokenLookup::getTokens(MYSQL* db, const std::string& da
         // If the expected columns are not present, free result and throw.
         mysql_free_result(res);
         //throw std::runtime_error("TokenLookup::getTokens: required columns 'id' and/or 'token' not found in result");
-        std::cout << "TokenLookup::getTokens: required columns 'id' and/or 'token' not found in table '" << table << "'" << std::endl;
+        //std::cout << "TokenLookup::getTokens: required columns 'id' and/or 'token' not found in table '" << table << "'" << std::endl;
         return tokens;
     }
 
