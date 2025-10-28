@@ -1,5 +1,6 @@
 #pragma once
 
+#include <sstream>
 #include <string>
 
 /**
@@ -9,20 +10,27 @@
  * closely matches the original Slang `Config` object while being accessible
  * from C++ translation units.
  */
-class Config {
+class Config
+{
 public:
-    // Database connection / output settings
+
+// Database connection / output settings
     static std::string Database;
     static std::string Host;      // default: "127.0.0.1"
     static std::string Output;
     static std::string Password;
-    static int         Port;      // default: 3306
+    static int32_t     Port;      // default: 3306
     static std::string User;
 
     // Return a human-readable representation of the current configuration.
-    static std::string toString();
+    static std::string toString() {
+        std::ostringstream ss;
+        ss << "Database: '" << Config::Database << "', Host: '" << Config::Host << "', Output: '" << Config::Output << "', User: '" << Config::User << "'";
+        return ss.str();
+    }
 
 private:
+
     // Prevent instantiation — this class is only a static holder.
     Config() = delete;
     ~Config() = delete;
@@ -39,7 +47,8 @@ private:
 class ConfigLoader
 {
 public:
-    explicit ConfigLoader(const std::string& filename);
+
+    explicit ConfigLoader( std::string filename );
     ~ConfigLoader() = default;
 
     // Load configuration from file. Returns true if the file existed and was loaded.
@@ -50,5 +59,6 @@ public:
     void store() const;
 
 private:
+
     std::string mFilename;
 };

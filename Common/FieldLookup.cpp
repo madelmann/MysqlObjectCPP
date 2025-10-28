@@ -7,11 +7,10 @@
 
 #include "FieldLookup.h"
 
-#include <iostream>
-#include <sstream>
-#include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <iostream>
+#include <sstream>
 
 #include "Utils.h"
 
@@ -24,76 +23,20 @@ static std::string escapeSqlLiteral(const std::string& s)
         if (c == '\'') {
             out.push_back('\'');
             out.push_back('\'');
-        } else {
+        }
+        else {
             out.push_back(c);
         }
     }
     return out;
 }
 
-// FieldEntry implementations
-FieldEntry::FieldEntry(const std::string& realName,
-                       const std::string& prettyName,
-                       const std::string& realType,
-                       const std::string& prettyType)
-    : PrettyName(prettyName),
-      PrettyType(prettyType),
-      RealName(realName),
-      RealType(realType)
-{
-}
-
-bool FieldEntry::operator==(const FieldEntry& other) const
-{
-    return RealName == other.RealName;
-}
-
-bool FieldEntry::operator==(const std::string& realName) const
-{
-    return RealName == realName;
-}
-
-std::string FieldEntry::toString() const
-{
-    std::ostringstream ss;
-    ss << "FieldEntry { 'RealName': '" << RealName
-       << "', 'PrettyName': '" << PrettyName
-       << "', 'RealType': '" << RealType
-       << "', 'PrettyType': '" << PrettyType << "' }";
-    return ss.str();
-}
-
 
 // FieldLookup implementation
 FieldLookup::FieldLookup()
-    : mDatatypeMapper()
+: mDatatypeMapper()
 {
 }
-
-namespace {
-
-/// Find the index of a column name (case-insensitive) in a MYSQL_RES.
-/// Returns -1 if not found.
-static int findFieldIndexByName(MYSQL_RES* res, const char* name)
-{
-    if (!res || !name) return -1;
-    unsigned int num_fields = mysql_num_fields(res);
-    MYSQL_FIELD* fields = mysql_fetch_fields(res);
-    std::string wanted(name);
-    std::transform(wanted.begin(), wanted.end(), wanted.begin(), [](unsigned char c){ return std::tolower(c); });
-
-    for (unsigned int i = 0; i < num_fields; ++i) {
-        const char* fname = fields[i].name ? fields[i].name : "";
-        std::string lname(fname);
-        std::transform(lname.begin(), lname.end(), lname.begin(), [](unsigned char c){ return std::tolower(c); });
-        if (lname == wanted) {
-            return static_cast<int>(i);
-        }
-    }
-    return -1;
-}
-
-} // anonymous namespace
 
 std::vector<FieldEntry> FieldLookup::getFields(MYSQL* db, const std::string& entityName) const
 {
@@ -127,8 +70,8 @@ std::vector<FieldEntry> FieldLookup::getFields(MYSQL* db, const std::string& ent
     std::vector<FieldEntry> collection;
 
     // Find indices for COLUMN_NAME and DATA_TYPE
-    int colIdx = findFieldIndexByName(res, "COLUMN_NAME");
-    int typeIdx = findFieldIndexByName(res, "DATA_TYPE");
+    int colIdx = Common::Utils::findFieldIndexByName(res, "COLUMN_NAME");
+    int typeIdx = Common::Utils::findFieldIndexByName(res, "DATA_TYPE");
 
     // If we could not locate by name, try fallback indices
     unsigned int num_fields = mysql_num_fields(res);
@@ -191,8 +134,8 @@ std::vector<FieldEntry> FieldLookup::getParameters(MYSQL* db, const std::string&
     std::vector<FieldEntry> collection;
 
     // Locate PARAMETER_NAME and DATA_TYPE columns
-    int paramIdx = findFieldIndexByName(res, "PARAMETER_NAME");
-    int typeIdx  = findFieldIndexByName(res, "DATA_TYPE");
+    int paramIdx = Common::Utils::findFieldIndexByName(res, "PARAMETER_NAME");
+    int typeIdx  = Common::Utils::findFieldIndexByName(res, "DATA_TYPE");
 
     unsigned int num_fields = mysql_num_fields(res);
     if (paramIdx < 0 && num_fields > 0) paramIdx = 0;
@@ -207,13 +150,12 @@ std::vector<FieldEntry> FieldLookup::getParameters(MYSQL* db, const std::string&
         std::string typeStr   = type   ? type   : std::string();
 
         try {
-            FieldEntry fe(
+            collection.emplace_back(
                 columnStr,
                 Common::Utils::prettify(columnStr),
                 typeStr,
                 mDatatypeMapper.lookupType(typeStr)
             );
-            collection.push_back(std::move(fe));
         }
         catch (const std::exception& e) {
             std::cerr << "FieldLookup::getParameters: Exception: " << e.what() << std::endl;

@@ -1,6 +1,7 @@
 
 #include "EntityLookup.h"
 
+#include <iostream>
 #include <mariadb/mysql.h>
 
 #include "../_config_/Config.h"
@@ -9,7 +10,7 @@
 EntityLookup::EntityLookup( MYSQL* databaseHandle, std::string databaseName )
 {
 	mDatabaseHandle = databaseHandle;
-	mDatabaseName   = databaseName;
+	mDatabaseName   = std::move( databaseName );
 }
 
 void EntityLookup::fetchEntities()
@@ -55,6 +56,8 @@ std::map<std::string, EntityType> EntityLookup::getEntitiesByType( std::string e
 		bool hasId;
 		bool hasToken;
 		for ( FieldEntry field : fields ) {
+			//std::cout << field.toString() << std::endl;
+
 			if ( field.RealName == PrimaryKeyName ) {
 				hasId = true;
 			}

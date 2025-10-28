@@ -1,6 +1,7 @@
 #pragma once
 
 // Standard library
+#include <sstream>
 #include <string>
 #include <vector>
 #include <mariadb/mysql.h>
@@ -16,24 +17,38 @@ class FieldEntry
 {
 public:
 
-    FieldEntry() = default;
-    FieldEntry(const std::string& realName,
-               const std::string& prettyName,
-               const std::string& realType,
-               const std::string& prettyType);
-
-    // Public data members (mirrors the Slang struct)
     std::string PrettyName;
     std::string PrettyType;
     std::string RealName;
     std::string RealType;
 
-    // Comparison helpers
-    bool operator==(const FieldEntry& other) const;
-    bool operator==(const std::string& realName) const;
+    FieldEntry() = default;
+    FieldEntry(const std::string& realName,
+               const std::string& prettyName,
+               const std::string& realType,
+               const std::string& prettyType)
+    : PrettyName(prettyName),
+      PrettyType(prettyType),
+      RealName(realName),
+      RealType(realType)
+    { }
 
-    // Human-readable representation (for logging/debug)
-    std::string toString() const;
+    bool operator==(const FieldEntry& other) const {
+        return RealName == other.RealName;
+    }
+
+    bool operator==(const std::string& realName) const {
+        return RealName == realName;
+    }
+
+    std::string toString() const {
+        std::ostringstream ss;
+        ss << "FieldEntry { 'RealName': '" << RealName
+           << "', 'PrettyName': '" << PrettyName
+           << "', 'RealType': '" << RealType
+           << "', 'PrettyType': '" << PrettyType << "' }";
+        return ss.str();
+    }
 };
 
 /// FieldLookup

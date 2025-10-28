@@ -7,6 +7,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <mariadb/mysql.h>
 
 // Project includes
 
@@ -36,6 +37,9 @@ inline std::string toString(const T& t)
 std::string prettify( std::string name );
 
 std::vector<std::string> split( const std::string& str, char delim );
+
+
+int findFieldIndexByName(MYSQL_RES* res, const char* name);
 
 }
 }

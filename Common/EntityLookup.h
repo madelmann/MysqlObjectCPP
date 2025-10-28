@@ -45,7 +45,6 @@ public:
 	EntityLookup( MYSQL* databaseHandle, std::string databaseName );
 
 	void fetchEntities();
-
 	EntityType getEntity( std::string entityName ) const;
 
 	std::map<std::string, EntityType> getFunctions() const {
@@ -68,7 +67,6 @@ private:
 
 	std::map<std::string, EntityType> fetchFunctions() const;
 	std::map<std::string, EntityType> fetchProcedures() const;
-
 	std::map<std::string, EntityType> getEntitiesByType( std::string entityType ) const;
 
 private:

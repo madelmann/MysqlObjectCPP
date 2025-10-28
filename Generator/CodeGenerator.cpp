@@ -23,7 +23,8 @@ using std::vector;
 using std::map;
 
 // Helper: replace all occurrences of 'from' with 'to' in s.
-static void replaceAll(string& s, const string& from, const string& to) {
+static void replaceAll(string& s, const string& from, const string& to)
+{
     if (from.empty()) return;
     size_t pos = 0;
     while ((pos = s.find(from, pos)) != string::npos) {
@@ -33,7 +34,8 @@ static void replaceAll(string& s, const string& from, const string& to) {
 }
 
 // Helper: write text to file, throws on failure
-static void writeFile(const string& filename, const string& text) {
+static void writeFile(const string& filename, const string& text)
+{
     std::ofstream ofs(filename, std::ofstream::out | std::ofstream::trunc);
     if (!ofs.is_open()) {
         throw std::runtime_error("Failed to open file for writing: " + filename);
@@ -42,7 +44,8 @@ static void writeFile(const string& filename, const string& text) {
     ofs.close();
 }
 
-void CodeGenerator::process() {
+void CodeGenerator::process()
+{
     // connect to database
     connect();
 
@@ -87,14 +90,16 @@ void CodeGenerator::connect()
     }
 }
 
-void CodeGenerator::disconnect() {
+void CodeGenerator::disconnect()
+{
     if (mDatabaseHandle) {
         mysql_close(mDatabaseHandle);
         mDatabaseHandle = nullptr;
     }
 }
 
-void CodeGenerator::generateFunctions() const {
+void CodeGenerator::generateFunctions() const
+{
     auto entities = mEntityLookup.getFunctions();
     if (entities.empty()) {
         return;

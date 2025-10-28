@@ -3,6 +3,7 @@
 #include "Utils.h"
 
 // Library includes
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 
@@ -60,29 +61,28 @@ size_t toUInt(const std::string& value)
 	return v;
 }
 
-std::string prettify( std::string name )
+std::string prettify( std::string s )
 {
-	char ch;
-	std::string result;
-	bool upperCase = true;
+    std::string out;
+    out.reserve(s.size());
 
-	auto it = std::string::iterator( name.begin() );
+    bool uppercaseNext = false;
+    for (unsigned char ch : s) {
+        if (ch == '_') {
+            uppercaseNext = true;
+            continue;
+        }
 
-	while ( it != name.end() && ( ch = (*++it) ) ) {
-		if ( ch == '_' ) {
-			upperCase = true;
-			continue;
-		}
+        if (uppercaseNext) {
+            out.push_back(static_cast<char>(std::toupper(ch)));
+            uppercaseNext = false;
+        }
+        else {
+            out.push_back(static_cast<char>(ch));
+        }
+    }
 
-		if ( upperCase ) {
-			ch = std::toupper( ch );
-			upperCase = false;
-		}
-
-		result += ch;
-	}
-
-	return result;
+    return out;
 }
 
 std::vector<std::string> split( const std::string& str, char delim )
@@ -97,6 +97,26 @@ std::vector<std::string> split( const std::string& str, char delim )
     }
 
     return seglist;
+}
+
+int findFieldIndexByName(MYSQL_RES* res, const char* name)
+{
+    if (!res || !name) return -1;
+    unsigned int num_fields = mysql_num_fields(res);
+    MYSQL_FIELD* fields = mysql_fetch_fields(res);
+    std::string wanted(name);
+    std::transform(wanted.begin(), wanted.end(), wanted.begin(), [](unsigned char c){ return std::tolower(c); });
+
+    for (unsigned int i = 0; i < num_fields; ++i) {
+        const char* fname = fields[i].name ? fields[i].name : "";
+        std::string lname(fname);
+        std::transform(lname.begin(), lname.end(), lname.begin(), [](unsigned char c){ return std::tolower(c); });
+        if (lname == wanted) {
+            return static_cast<int>(i);
+        }
+    }
+
+    return -1;
 }
 
 

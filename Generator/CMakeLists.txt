@@ -2,13 +2,11 @@ INCLUDE(${PROJECT_SOURCE_DIR}/CMake/Base.cmake)
 
 SET(SOURCES
     CodeGenerator.cpp
-    Generator.cpp
     Main.cpp
 )
 
 SET(HEADERS
     CodeGenerator.h
-    Generator.h
 )
 
 SET(DEPENDENCIES

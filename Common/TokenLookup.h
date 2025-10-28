@@ -13,7 +13,8 @@ struct TokenEntity
 {
     TokenEntity() = default;
     TokenEntity(int32_t id_, std::string token_)
-        : Id(id_), Token(std::move(token_))
+    : Id(id_),
+      Token(std::move(token_))
     {}
 
     int32_t Id = 0;
