@@ -66,7 +66,7 @@ std::string prettify( std::string s )
     std::string out;
     out.reserve(s.size());
 
-    bool uppercaseNext = false;
+    bool uppercaseNext = true;
     for (unsigned char ch : s) {
         if (ch == '_') {
             uppercaseNext = true;

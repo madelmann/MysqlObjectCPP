@@ -53,11 +53,9 @@ std::map<std::string, EntityType> EntityLookup::getEntitiesByType( std::string e
 
 		auto fields = mFieldLookup.getFields( mDatabaseHandle, name );
 
-		bool hasId;
-		bool hasToken;
+		bool hasId = false;
+		bool hasToken = false;
 		for ( FieldEntry field : fields ) {
-			//std::cout << field.toString() << std::endl;
-
 			if ( field.RealName == PrimaryKeyName ) {
 				hasId = true;
 			}

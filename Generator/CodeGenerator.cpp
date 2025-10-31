@@ -173,7 +173,8 @@ void CodeGenerator::generateProcedures() const {
     std::cout << count << " procedure objects generated." << std::endl;
 }
 
-string CodeGenerator::generateLoaders(const string& /*entityName*/, const vector<FieldEntry>& fields, bool usePrimaryKey) const {
+string CodeGenerator::generateLoaders(const string& /*entityName*/, const vector<FieldEntry>& fields, bool usePrimaryKey) const
+{
     string result;
 
     for (const auto& field : fields) {
@@ -187,7 +188,8 @@ string CodeGenerator::generateLoaders(const string& /*entityName*/, const vector
     return result;
 }
 
-void CodeGenerator::generateLookups() {
+void CodeGenerator::generateLookups()
+{
     auto entities = mEntityLookup.getTables();
     if (entities.empty()) return;
 
