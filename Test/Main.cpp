@@ -11,6 +11,7 @@
 #include "Driver.hpp"
 
 // Local generator
+#include "../moviebase/libs/Database/Functions/CreateSessionId.hpp"
 #include "../moviebase/libs/Database/Lookups/Language.hpp"
 #include "../moviebase/libs/Database/Tables/Actor.hpp"
 
@@ -119,6 +120,7 @@ int main(int argc, char** argv)
         connect();
 
         // Perform database operations
+        // table class
         TActorCollection actors(mDatabaseHandle, "SELECT * FROM actor");
         std::cout << "Number of actors: " << actors.size() << std::endl;
 
@@ -126,8 +128,12 @@ int main(int argc, char** argv)
             std::cout << actor.toString() << std::endl;
         }
 
+        // lookup class
         Language en = Language::EN;
         std::cout << LanguageConverter::ToToken(en) << std::endl;
+
+        // function class
+        std::cout << CreateSessionId( mDatabaseHandle, "Cpp" ) << std::endl;
 
         // Disconnect from database
         disconnect();

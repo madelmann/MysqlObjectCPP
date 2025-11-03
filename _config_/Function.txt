@@ -5,7 +5,8 @@
 
 using std::string;
 
-#RETURN_TYPE# #ENTITY_NAME_PRETTY#( MYSQL* DB, #PARAMETER_DECLARATION# bool trace = false ) {
+#RETURN_TYPE# #ENTITY_NAME_PRETTY#( MYSQL* DB, #PARAMETER_DECLARATION# bool trace = false )
+{
     auto query = "SELECT #ENTITY_NAME_PRETTY#( #PARAMETER_USAGE# ) AS RESULT";
 
     auto startTime = time( nullptr );
