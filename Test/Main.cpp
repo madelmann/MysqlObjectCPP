@@ -13,7 +13,9 @@
 // Local generator
 #include "../moviebase/libs/Database/Functions/CreateSessionId.hpp"
 #include "../moviebase/libs/Database/Lookups/Language.hpp"
+//#include "../moviebase/libs/Database/Procedures/.hpp"
 #include "../moviebase/libs/Database/Tables/Actor.hpp"
+#include "../moviebase/libs/Database/Views/VParameter.hpp"
 
 
 MYSQL* mDatabaseHandle{nullptr};
@@ -120,6 +122,17 @@ int main(int argc, char** argv)
         connect();
 
         // Perform database operations
+
+        // function class
+        std::cout << CreateSessionId( mDatabaseHandle, "Cpp" ) << std::endl;
+
+        // lookup class
+        Language en = Language::EN;
+        std::cout << LanguageConverter::ToToken(en) << std::endl;
+
+        // procedure class
+        //CreateSessionId( mDatabaseHandle, "Cpp" );
+
         // table class
         TActorCollection actors(mDatabaseHandle, "SELECT * FROM actor");
         std::cout << "Number of actors: " << actors.size() << std::endl;
@@ -128,12 +141,13 @@ int main(int argc, char** argv)
             std::cout << actor.toString() << std::endl;
         }
 
-        // lookup class
-        Language en = Language::EN;
-        std::cout << LanguageConverter::ToToken(en) << std::endl;
+        // view class
+        VParameterCollection parameters(mDatabaseHandle, "SELECT * FROM v_parameter");
+        std::cout << "Number of parameters: " << parameters.size() << std::endl;
 
-        // function class
-        std::cout << CreateSessionId( mDatabaseHandle, "Cpp" ) << std::endl;
+        for ( const auto& parameter : parameters ) {
+            std::cout << parameter.toString() << std::endl;
+        }
 
         // Disconnect from database
         disconnect();
