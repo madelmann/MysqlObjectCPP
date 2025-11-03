@@ -26,17 +26,7 @@ public:
         loadByResult( result );
     }
 
-    void deleteByPrimaryKey( #PRIMARY_KEY_TYPE# #PRIMARY_KEY_NAME# ) {
-        std::stringstream query;
-        query << "DELETE FROM #ENTITY_NAME# WHERE #PRIMARY_KEY_NAME# = '" << #PRIMARY_KEY_NAME# << "'";
-
-        auto error = mysql_query( DB, query.str().c_str() );
-        if ( error ) {
-            throw mysql_error( DB );
-        }
-    }
-
-    void insert( bool reloadAfterInsert = false ) {
+    void insert() {
         std::stringstream query;
         query << "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
 
@@ -46,7 +36,7 @@ public:
         }
     }
 
-    void insertIgnore( bool reloadAfterInsert = false ) {
+    void insertIgnore() {
         std::stringstream query;
         query << "INSERT IGNORE INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
 
@@ -56,18 +46,28 @@ public:
         }
     }
 
-    public void loadByQuery( string query ) modify throws {
-        var error = mysql_query( DB, query );
+    void insertOrUpdate() {
+        std::stringstream query;
+        query << "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# ) ON DUPLICATE KEY UPDATE #MEMBER_PAIR_WITHOUT_PRIMARY#";
+
+        auto error = mysql_query( DB, query.str().c_str() );
+        if ( error ) {
+            throw mysql_error( DB );
+        }
+    }
+
+    void loadByQuery( string query ) {
+        auto error = mysql_query( DB, query.c_str() );
         if ( error ) {
             throw mysql_error( DB );
         }
 
-        var result = mysql_store_result( DB );
-        if ( !mysql_fetch_row( result ) ) {
-            throw "no result found";
+        auto* result = mysql_store_result( DB );
+        if ( !result ) {
+            throw mysql_error( DB );
         }
 
-#MEMBER_LOAD#
+        loadByResult( result );
     }
 
     bool loadByResult( MYSQL_RES* result ) {
@@ -81,89 +81,96 @@ public:
         return true;
     }
 
-    public string =operator( string ) const {
-        return "#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# { #MEMBER_VALUES# }";
+    string toString() const {
+        std::stringstream result;
+        result << "#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# { #MEMBER_VALUES# }";
+
+        return result.str();
     }
 
-    private int DB const;
-}
+private:
+    MYSQL* DB;
+};
 
 
-public object #TABLE_PREFIX##ENTITY_NAME_PRETTY#Collection implements ICollection /*<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#>*/ {
-    public void Constructor( int databaseHandle, string query = "" ) {
-        Collection = new Vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#>();
+class #TABLE_PREFIX##ENTITY_NAME_PRETTY#Collection
+{
+public:
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY#Collection( MYSQL* databaseHandle, string query = "" ) {
         DB = databaseHandle;
 
-        if ( query ) {
+        if ( !query.empty() ) {
             loadByQuery( query );
         }
     }
 
-    public #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# at( int index ) const throws {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# at( int32_t index ) const {
         return Collection.at( index );
     }
 
-    public bool empty() const {
+    bool empty() const {
         return Collection.empty();
     }
 
-    public #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# first() const {
-        return Collection.first();
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# first() const {
+        return Collection.front();
     }
 
-    public Iterator<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> getIterator() const {
-        return Collection.getIterator();
+    vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#>::iterator begin() {
+        return Collection.begin();
     }
 
-    public #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# last() const {
-        return Collection.last();
+    vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#>::iterator end() {
+        return Collection.end();
     }
 
-    public void loadByQuery( string query ) modify throws {
-        var error = mysql_query( DB, query );
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# last() const {
+        return Collection.back();
+    }
+
+    void loadByQuery( string query ) {
+        auto error = mysql_query( DB, query.c_str() );
         if ( error ) {
             throw mysql_error( DB );
         }
 
         Collection.clear();
 
-        var result = mysql_store_result( DB );
-        while ( mysql_fetch_row( result ) ) {
-            var record = new #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( DB );
-            record.loadByResult( result );
-
+        auto* result = mysql_store_result( DB );
+        #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# record( DB );
+        while ( record.loadByResult( result ) ) {
             Collection.push_back( record );
         }
+
+        mysql_free_result(result);
     }
 
-    public void loadByResult( int result ) modify throws {
+    void loadByResult( MYSQL_RES* result ) {
         Collection.clear();
 
-        while ( mysql_fetch_row( result ) ) {
-            var record = new #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( DB );
-            record.loadByResult( result );
-
+        #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# record( DB );
+        while ( record.loadByResult( result ) ) {
             Collection.push_back( record );
         }
     }
 
-    public void pop_back() modify {
+    void pop_back() {
         Collection.pop_back();
     }
 
-    public void pop_front() modify {
-        Collection.pop_front();
+    void pop_front() {
+        Collection.erase(Collection.begin());
     }
 
-    public int size() const {
+    int32_t size() const {
         return Collection.size();
     }
 
-    public void push_back( #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# item ) modify {
+    void push_back( #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# item ) {
         Collection.push_back( item );
     }
 
-    private Vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> Collection;
-    private int DB const;
-}
-
+private:
+    vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> Collection;
+    MYSQL* DB;
+};
