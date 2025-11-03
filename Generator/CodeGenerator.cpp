@@ -57,6 +57,7 @@ void CodeGenerator::process()
     prepareFolders();
 
     // generate files
+    generateDriver();
     generateFunctions();
     generateProcedures();
     generateTables();
@@ -96,7 +97,14 @@ void CodeGenerator::disconnect()
     }
 }
 
-void CodeGenerator::generateFunctions() const
+void CodeGenerator::generateDriver()
+{
+    std::string keyLookupTemplate = Scanner(CONFIG_DIRECTORY + "Driver.txt").getText();
+
+    writeFile(Config::Output + "/Driver.hpp", keyLookupTemplate);
+}
+
+void CodeGenerator::generateFunctions()
 {
     auto entities = mEntityLookup.getFunctions();
     if (entities.empty()) {
@@ -135,7 +143,8 @@ void CodeGenerator::generateFunctions() const
     std::cout << count << " function objects generated." << std::endl;
 }
 
-void CodeGenerator::generateProcedures() const {
+void CodeGenerator::generateProcedures()
+{
     auto entities = mEntityLookup.getProcedures();
     if (entities.empty()) {
         return;
@@ -183,7 +192,7 @@ std::string CodeGenerator::generateLoaders(const std::string& /*entityName*/, co
         if ( field.PrettyType == "string" )
             result += MEMBER_LOAD_PREFIX + field.PrettyName + " = Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" );";
         else if ( field.PrettyType == "double" )
-            result += MEMBER_LOAD_PREFIX + field.PrettyName + " = atod( Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" ) );";
+            result += MEMBER_LOAD_PREFIX + field.PrettyName + " = atol( Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" ) );";
         else if ( field.PrettyType == "float" )
             result += MEMBER_LOAD_PREFIX + field.PrettyName + " = atof( Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" ) );";
         else if ( field.PrettyType == "int32_t" )
@@ -240,7 +249,7 @@ void CodeGenerator::generateLookups()
             replaceAll(keyLookupTemplate, p.first, p.second);
         }
 
-        writeFile(Config::Output + "/KeyLookup.os", keyLookupTemplate);
+        writeFile(Config::Output + "/KeyLookup.hpp", keyLookupTemplate);
     }
 }
 

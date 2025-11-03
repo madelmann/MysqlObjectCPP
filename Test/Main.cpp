@@ -8,14 +8,15 @@
 
 // Project (Common)
 #include "../Common/ConfigLoader.h"
-#include "Driver.hpp"
 
 // Local generator
-#include "../moviebase/libs/Database/Functions/CreateSessionId.hpp"
-#include "../moviebase/libs/Database/Lookups/Language.hpp"
-//#include "../moviebase/libs/Database/Procedures/.hpp"
-#include "../moviebase/libs/Database/Tables/Actor.hpp"
-#include "../moviebase/libs/Database/Views/VParameter.hpp"
+#include "../cryptofox/libs/Database/Driver.hpp"
+#include "../cryptofox/libs/Database/Functions/GetParameter.hpp"
+#include "../cryptofox/libs/Database/Lookups/Broker.hpp"
+#include "../cryptofox/libs/Database/Procedures/SetParameter.hpp"
+#include "../cryptofox/libs/Database/Tables/Broker.hpp"
+#include "../cryptofox/libs/Database/Views/VParameter.hpp"
+#include "../cryptofox/libs/Database/KeyLookup.hpp"
 
 
 MYSQL* mDatabaseHandle{nullptr};
@@ -124,21 +125,21 @@ int main(int argc, char** argv)
         // Perform database operations
 
         // function class
-        std::cout << CreateSessionId( mDatabaseHandle, "Cpp" ) << std::endl;
+        //std::cout << SetParameter( mDatabaseHandle, "Cpp" ) << std::endl;
 
         // lookup class
-        Language en = Language::EN;
-        std::cout << LanguageConverter::ToToken(en) << std::endl;
+        Broker en = Broker::BITPANDAPRO;
+        std::cout << BrokerConverter::ToToken(en) << std::endl;
 
         // procedure class
         //CreateSessionId( mDatabaseHandle, "Cpp" );
 
         // table class
-        TActorCollection actors(mDatabaseHandle, "SELECT * FROM actor");
-        std::cout << "Number of actors: " << actors.size() << std::endl;
+        TBrokerCollection brokers(mDatabaseHandle, "SELECT * FROM broker");
+        std::cout << "Number of brokers: " << brokers.size() << std::endl;
 
-        for ( const auto& actor : actors ) {
-            std::cout << actor.toString() << std::endl;
+        for ( const auto& broker : brokers ) {
+            std::cout << broker.toString() << std::endl;
         }
 
         // view class

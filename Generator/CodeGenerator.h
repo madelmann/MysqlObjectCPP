@@ -40,8 +40,9 @@ private:
     void disconnect();
 
     // Generation steps
-    void generateFunctions() const;
-    void generateProcedures() const;
+    void generateDriver();
+    void generateFunctions();
+    void generateProcedures();
     void generateTables();
     void generateViews();
     void generateLookups();
