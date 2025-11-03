@@ -43,10 +43,10 @@ float toFloat(const std::string& value)
 	return v;
 }
 
-int toInt(const std::string& value)
+int32_t toInt(const std::string& value)
 {
 	std::stringstream ss(value);
-	int v;
+	int32_t v;
 	ss >> v;
 
 	return v;
@@ -99,7 +99,7 @@ std::vector<std::string> split( const std::string& str, char delim )
     return seglist;
 }
 
-int findFieldIndexByName(MYSQL_RES* res, const char* name)
+int32_t findFieldIndexByName(MYSQL_RES* res, const char* name)
 {
     if (!res || !name) return -1;
     unsigned int num_fields = mysql_num_fields(res);
@@ -112,7 +112,7 @@ int findFieldIndexByName(MYSQL_RES* res, const char* name)
         std::string lname(fname);
         std::transform(lname.begin(), lname.end(), lname.begin(), [](unsigned char c){ return std::tolower(c); });
         if (lname == wanted) {
-            return static_cast<int>(i);
+            return static_cast<int32_t>(i);
         }
     }
 

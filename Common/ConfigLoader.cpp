@@ -74,7 +74,7 @@ bool ConfigLoader::load()
         }
         else if (root["Port"].isString()) {
             try {
-                int parsed = std::stoi(root["Port"].asString());
+                int32_t parsed = std::stoi(root["Port"].asString());
                 Config::Port = parsed;
             } catch (...) {
                 // ignore malformed port, keep existing

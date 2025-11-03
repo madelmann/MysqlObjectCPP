@@ -8,10 +8,10 @@
 
 // Project (Common)
 #include "../Common/ConfigLoader.h"
-#include "../Common/Consts.h"
 #include "Driver.hpp"
 
 // Local generator
+#include "../moviebase/libs/Database/Lookups/Language.hpp"
 #include "../moviebase/libs/Database/Tables/Actor.hpp"
 
 
@@ -125,6 +125,9 @@ int main(int argc, char** argv)
         for ( const auto& actor : actors ) {
             std::cout << actor.toString() << std::endl;
         }
+
+        Language en = Language::EN;
+        std::cout << LanguageConverter::ToToken(en) << std::endl;
 
         // Disconnect from database
         disconnect();

@@ -70,8 +70,8 @@ std::vector<FieldEntry> FieldLookup::getFields(MYSQL* db, const std::string& ent
     std::vector<FieldEntry> collection;
 
     // Find indices for COLUMN_NAME and DATA_TYPE
-    int colIdx = Common::Utils::findFieldIndexByName(res, "COLUMN_NAME");
-    int typeIdx = Common::Utils::findFieldIndexByName(res, "DATA_TYPE");
+    int32_t colIdx = Common::Utils::findFieldIndexByName(res, "COLUMN_NAME");
+    int32_t typeIdx = Common::Utils::findFieldIndexByName(res, "DATA_TYPE");
 
     // If we could not locate by name, try fallback indices
     unsigned int num_fields = mysql_num_fields(res);
@@ -134,8 +134,8 @@ std::vector<FieldEntry> FieldLookup::getParameters(MYSQL* db, const std::string&
     std::vector<FieldEntry> collection;
 
     // Locate PARAMETER_NAME and DATA_TYPE columns
-    int paramIdx = Common::Utils::findFieldIndexByName(res, "PARAMETER_NAME");
-    int typeIdx  = Common::Utils::findFieldIndexByName(res, "DATA_TYPE");
+    int32_t paramIdx = Common::Utils::findFieldIndexByName(res, "PARAMETER_NAME");
+    int32_t typeIdx  = Common::Utils::findFieldIndexByName(res, "DATA_TYPE");
 
     unsigned int num_fields = mysql_num_fields(res);
     if (paramIdx < 0 && num_fields > 0) paramIdx = 0;

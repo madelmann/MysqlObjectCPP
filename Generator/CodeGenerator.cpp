@@ -244,25 +244,26 @@ void CodeGenerator::generateLookups()
     }
 }
 
-std::string CodeGenerator::generateEnumDeclarations(const EntityType& entity) const {
+std::string CodeGenerator::generateEnumDeclarations(const EntityType& entity) const
+{
     std::string result;
     const auto& tokens = entity.Tokens;
     for (size_t i = 0; i < tokens.size(); ++i) {
         const auto& t = tokens[i];
         if (!result.empty()) {
-            if (i + 1 < tokens.size()) result += ",";
+            if (i < tokens.size()) result += ",";
             result += LINEBREAK;
         }
         result += "    " + t.Token + " = " + std::to_string(t.Id);
     }
-    return result + ";";
+    return result;
 }
 
 std::string CodeGenerator::generateEnumFromToken(const std::string& type, const EntityType& entity) const {
     std::string result;
     for (const auto& t : entity.Tokens) {
         if (!result.empty()) result += LINEBREAK;
-        result += "        if ( token == \"" + t.Token + "\" ) return " + type + "." + t.Token + ";";
+        result += "        if ( token == \"" + t.Token + "\" ) return " + type + "::" + t.Token + ";";
     }
     return result;
 }
@@ -272,10 +273,10 @@ std::string CodeGenerator::generateEnumMembers(const EntityType& entity) const {
     for (size_t i = 0; i < entity.Tokens.size(); ++i) {
         const auto& t = entity.Tokens[i];
         if (!result.empty()) {
-            if (i + 1 < entity.Tokens.size()) result += ";";
+            if (i < entity.Tokens.size()) result += ";";
             result += LINEBREAK;
         }
-        result += "    public int " + t.Token + " const = " + std::to_string(t.Id);
+        result += "    static constexpr int32_t " + t.Token + " = " + std::to_string(t.Id);
     }
     return result + ";";
 }
@@ -284,7 +285,7 @@ std::string CodeGenerator::generateEnumToToken(const std::string& type, const En
     std::string result;
     for (const auto& t : entity.Tokens) {
         if (!result.empty()) result += LINEBREAK;
-        result += "        if ( id == " + type + "." + t.Token + " ) return \"" + t.Token + "\";";
+        result += "        if ( id == " + type + "::" + t.Token + " ) return \"" + t.Token + "\";";
     }
     return result;
 }
