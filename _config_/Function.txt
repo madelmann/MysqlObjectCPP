@@ -30,5 +30,5 @@ using std::string;
         std::cout << "Executing <" << query << "> in " << duration << "s" << std::endl;
     }
 
-    return static_cast<#RETURN_TYPE#>( mysql_get_field_value( result, "RESULT" ) );
+    return static_cast<#RETURN_TYPE#>( Driver::mysql_get_field_value( result, "RESULT" ) );
 }

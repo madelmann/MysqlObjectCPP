@@ -121,16 +121,16 @@ void CodeGenerator::generateFunctions() const
         replaceAll(templ, TEMPLATE_PARAMETER_USAGE, generateParameterUsage(entity.Name, entity.Fields, true));
         replaceAll(templ, TEMPLATE_RETURN_TYPE, generateReturnType(entity.Fields));
 
-        std::string outPath = Config::Output + "/Functions/" + Common::Utils::prettify(entity.Name) + ".os";
+        std::string outPath = Config::Output + "/Functions/" + Common::Utils::prettify(entity.Name) + ".hpp";
         writeFile(outPath, templ);
 
-        libraryImports += "import " + Common::Utils::prettify(entity.Name) + ";" + LINEBREAK;
+        libraryImports += "#include \"" + Common::Utils::prettify( entity.Name ) + ".hpp\"" + LINEBREAK;
 
         ++count;
     }
 
     libraryImports += LINEBREAK;
-    writeFile(Config::Output + "/Functions/All.os", libraryImports);
+    writeFile(Config::Output + "/Functions/All.hpp", libraryImports);
 
     std::cout << count << " function objects generated." << std::endl;
 }
@@ -157,16 +157,16 @@ void CodeGenerator::generateProcedures() const {
         replaceAll(templ, TEMPLATE_PARAMETER_DECLARATION, generateParameterDeclaration(entity.Name, entity.Fields));
         replaceAll(templ, TEMPLATE_PARAMETER_USAGE, generateParameterUsage(entity.Name, entity.Fields));
 
-        std::string outPath = Config::Output + "/Procedures/" + Common::Utils::prettify(entity.Name) + ".os";
+        std::string outPath = Config::Output + "/Procedures/" + Common::Utils::prettify(entity.Name) + ".hpp";
         writeFile(outPath, templ);
 
-        libraryImports += "import " + Common::Utils::prettify(entity.Name) + ";" + LINEBREAK;
+        libraryImports += "#include \"" + Common::Utils::prettify( entity.Name ) + ".hpp\"" + LINEBREAK;
 
         ++count;
     }
 
     libraryImports += LINEBREAK;
-    writeFile(Config::Output + "/Procedures/All.os", libraryImports);
+    writeFile(Config::Output + "/Procedures/All.hpp", libraryImports);
 
     std::cout << count << " procedure objects generated." << std::endl;
 }
@@ -180,7 +180,14 @@ std::string CodeGenerator::generateLoaders(const std::string& /*entityName*/, co
 
         if (!result.empty()) result += LINEBREAK;
 
-        result += MEMBER_LOAD_PREFIX + field.PrettyName + " = cast<" + field.PrettyType + ">( mysql_get_field_value( result, \"" + field.RealName + "\" ) );";
+        if ( field.PrettyType == "string" )
+            result += MEMBER_LOAD_PREFIX + field.PrettyName + " = Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" );";
+        else if ( field.PrettyType == "double" )
+            result += MEMBER_LOAD_PREFIX + field.PrettyName + " = atod( Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" ) );";
+        else if ( field.PrettyType == "float" )
+            result += MEMBER_LOAD_PREFIX + field.PrettyName + " = atof( Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" ) );";
+        else if ( field.PrettyType == "int32_t" )
+            result += MEMBER_LOAD_PREFIX + field.PrettyName + " = atoi( Driver::mysql_get_field_value( result, row, \"" + field.RealName + "\" ) );";
     }
 
     return result;
@@ -211,16 +218,16 @@ void CodeGenerator::generateLookups()
         replaceAll(templ, TEMPLATE_ENUM_FROM_TOKEN, generateEnumFromToken(Common::Utils::prettify(name), entity));
         replaceAll(templ, TEMPLATE_ENUM_TO_TOKEN, generateEnumToToken(Common::Utils::prettify(name), entity));
 
-        std::string outPath = Config::Output + "/Lookups/" + Common::Utils::prettify(name) + ".os";
+        std::string outPath = Config::Output + "/Lookups/" + Common::Utils::prettify(name) + ".hpp";
         writeFile(outPath, templ);
 
-        libraryImports += "import " + Common::Utils::prettify(name) + ";" + LINEBREAK;
+        libraryImports += "#include \"" + Common::Utils::prettify(name) + ".hpp\"" + LINEBREAK;
 
         ++count;
     }
 
     libraryImports += LINEBREAK;
-    writeFile(Config::Output + "/Lookups/All.os", libraryImports);
+    writeFile(Config::Output + "/Lookups/All.hpp", libraryImports);
 
     std::cout << count << " lookup objects generated." << std::endl;
 
@@ -307,9 +314,9 @@ std::string CodeGenerator::generateMemberPairs(const std::string& /*entityName*/
         if (!usePrimaryKey && field.RealName == PrimaryKeyName) continue;
         if (!result.empty()) result += ", ";
         if (field.RealType == "datetime" || field.RealType == "timestamp") {
-            result += "`" + field.RealName + "` = NULLIF('\" + " + field.PrettyName + " + \"', '')";
+            result += "`" + field.RealName + "` = NULLIF('\" << " + field.PrettyName + " << \"', '')";
         } else {
-            result += "`" + field.RealName + "` = '\" + " + field.PrettyName + " + \"'";
+            result += "`" + field.RealName + "` = '\" << " + field.PrettyName + " << \"'";
         }
     }
     return result;
@@ -321,9 +328,9 @@ std::string CodeGenerator::generateMemberValues(const std::string& /*entityName*
         if (!usePrimaryKey && field.RealName == PrimaryKeyName) continue;
         if (!result.empty()) result += ", ";
         if (field.RealType == "datetime" || field.RealType == "timestamp") {
-            result += "NULLIF('\" + " + field.PrettyName + " + \"', '')";
+            result += "NULLIF('\" << " + field.PrettyName + " << \"', '')";
         } else {
-            result += "'\" + " + field.PrettyName + " + \"'";
+            result += "'\" << " + field.PrettyName + " << \"'";
         }
     }
     return result;
@@ -393,16 +400,16 @@ void CodeGenerator::generateTables() {
         replaceSpecialTemplates(templ, entity);
         replaceUserTemplates(templ);
 
-        std::string outPath = Config::Output + "/Tables/" + Common::Utils::prettify(name) + ".os";
+        std::string outPath = Config::Output + "/Tables/" + Common::Utils::prettify(name) + ".hpp";
         writeFile(outPath, templ);
 
-        libraryImports += "import " + Common::Utils::prettify(name) + ";" + LINEBREAK;
+        libraryImports += "#include \"" + Common::Utils::prettify(name) + ".hpp\"" + LINEBREAK;
 
         ++count;
     }
 
     libraryImports += LINEBREAK;
-    writeFile(Config::Output + "/Tables/All.os", libraryImports);
+    writeFile(Config::Output + "/Tables/All.hpp", libraryImports);
 
     std::cout << count << " table objects generated." << std::endl;
 }
@@ -440,16 +447,16 @@ void CodeGenerator::generateViews() {
         replaceSpecialTemplates(templ, entity);
         replaceUserTemplates(templ);
 
-        std::string outPath = Config::Output + "/Views/" + Common::Utils::prettify(name) + ".os";
+        std::string outPath = Config::Output + "/Views/" + Common::Utils::prettify(name) + ".hpp";
         writeFile(outPath, templ);
 
-        libraryImports += "import " + Common::Utils::prettify(name) + ";" + LINEBREAK;
+        libraryImports += "#include \"" + Common::Utils::prettify(name) + ".hpp\"" + LINEBREAK;
 
         ++count;
     }
 
     libraryImports += LINEBREAK;
-    writeFile(Config::Output + "/Views/All.os", libraryImports);
+    writeFile(Config::Output + "/Views/All.hpp", libraryImports);
 
     std::cout << count << " view objects generated." << std::endl;
 }

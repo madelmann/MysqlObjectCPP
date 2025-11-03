@@ -1,47 +1,56 @@
 
-import System.Collections.Vector;
+#include <string>
+#include <vector>
 
-public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
+using std::string;
+using std::vector;
+
+class #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#
+{
+public:
 #MEMBER_DECLARATION#
 
-    public void Constructor( int databaseHandle ) {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( MYSQL* databaseHandle ) {
         DB = databaseHandle;
     }
 
-    public void Constructor( int databaseHandle, string query ) {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( MYSQL* databaseHandle, string query ) {
         DB = databaseHandle;
 
         loadByQuery( query );
     }
 
-    public void Constructor( int databaseHandle, int result ) {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( MYSQL* databaseHandle, MYSQL_RES* result ) {
         DB = databaseHandle;
 
         loadByResult( result );
     }
 
-    public void insert() modify throws {
-        var query = "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
+    void deleteByPrimaryKey( #PRIMARY_KEY_TYPE# #PRIMARY_KEY_NAME# ) {
+        std::stringstream query;
+        query << "DELETE FROM #ENTITY_NAME# WHERE #PRIMARY_KEY_NAME# = '" << #PRIMARY_KEY_NAME# << "'";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query.str().c_str() );
         if ( error ) {
             throw mysql_error( DB );
         }
     }
 
-    public void insertIgnore() modify throws {
-        var query = "INSERT IGNORE INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
+    void insert( bool reloadAfterInsert = false ) {
+        std::stringstream query;
+        query << "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query.str().c_str() );
         if ( error ) {
             throw mysql_error( DB );
         }
     }
 
-    public void insertOrUpdate() modify throws {
-        var query = "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# ) ON DUPLICATE KEY UPDATE #MEMBER_PAIR_WITHOUT_PRIMARY#";
+    void insertIgnore( bool reloadAfterInsert = false ) {
+        std::stringstream query;
+        query << "INSERT IGNORE INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query.str().c_str() );
         if ( error ) {
             throw mysql_error( DB );
         }
@@ -61,8 +70,15 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
 #MEMBER_LOAD#
     }
 
-    public void loadByResult( int result ) modify {
+    bool loadByResult( MYSQL_RES* result ) {
+        MYSQL_ROW row;
+        if ( !(row = mysql_fetch_row( result ) ) ) {
+            return false;
+        }
+
 #MEMBER_LOAD#
+
+        return true;
     }
 
     public string =operator( string ) const {

@@ -12,7 +12,7 @@
 #include "Driver.hpp"
 
 // Local generator
-#include "libs/Database/Tables/Actor.hpp"
+#include "../moviebase/libs/Database/Tables/Actor.hpp"
 
 
 MYSQL* mDatabaseHandle{nullptr};
@@ -121,6 +121,10 @@ int main(int argc, char** argv)
         // Perform database operations
         TActorCollection actors(mDatabaseHandle, "SELECT * FROM actor");
         std::cout << "Number of actors: " << actors.size() << std::endl;
+
+        for ( const auto& actor : actors ) {
+            std::cout << actor.toString() << std::endl;
+        }
 
         // Disconnect from database
         disconnect();
