@@ -1,15 +1,21 @@
 
-public #RETURN_TYPE# #ENTITY_NAME_PRETTY#( int DB, #PARAMETER_DECLARATION# bool trace = false ) modify throws {
-    var query = "SELECT #ENTITY_NAME_PRETTY#( #PARAMETER_USAGE# ) AS RESULT";
+#include <ctime>
+#include <string>
+#include <mariadb/mysql.h>
 
-    var startTime = time();
+using std::string;
 
-    var error = mysql_query( DB, query );
+#RETURN_TYPE# #ENTITY_NAME_PRETTY#( int32_t DB, #PARAMETER_DECLARATION# bool trace = false ) {
+    auto query = "SELECT #ENTITY_NAME_PRETTY#( #PARAMETER_USAGE# ) AS RESULT";
+
+    auto startTime = time();
+
+    auto error = mysql_query( DB, query );
     if ( error ) {
         throw mysql_error( DB );
     }
 
-    var result = mysql_store_result( DB );
+    auto result = mysql_store_result( DB );
     if ( !result ) {
         throw mysql_error( DB );
     }
@@ -19,11 +25,10 @@ public #RETURN_TYPE# #ENTITY_NAME_PRETTY#( int DB, #PARAMETER_DECLARATION# bool 
     }
 
     if ( trace ) {
-        var duration = time() - startTime;
+        auto duration = time() - startTime;
 
-        print( "Executing <" + query + "> in " + duration + "s" );
+        std::cout << "Executing <" << query << "> in " << duration << "s" << std::endl;
     }
 
-    return cast<#RETURN_TYPE#>( mysql_get_field_value( result, "RESULT" ) );
+    return static_cast<#RETURN_TYPE#>( mysql_get_field_value( result, "RESULT" ) );
 }
-

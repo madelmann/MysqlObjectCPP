@@ -1,38 +1,44 @@
 
-import System.Collections.Vector;
+#include <string>
+#include <vector>
 
-public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
+using std::string;
+using std::vector;
+
+class #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#
+{
+public:
 #MEMBER_DECLARATION#
 
-    public void Constructor( int databaseHandle ) {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( int32_t databaseHandle ) {
         DB = databaseHandle;
     }
 
-    public void Constructor( int databaseHandle, string query ) {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( int32_t databaseHandle, string query ) {
         DB = databaseHandle;
 
         loadByQuery( query );
     }
 
-    public void Constructor( int databaseHandle, int result ) {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( int32_t databaseHandle, int32_t result ) {
         DB = databaseHandle;
 
         loadByResult( result );
     }
 
-    public void deleteByPrimaryKey( #PRIMARY_KEY_TYPE# #PRIMARY_KEY_NAME# ) modify throws {
-        var query = "DELETE FROM #ENTITY_NAME# WHERE #PRIMARY_KEY_NAME# = '" + #PRIMARY_KEY_NAME# + "'";
+    void deleteByPrimaryKey( #PRIMARY_KEY_TYPE# #PRIMARY_KEY_NAME# ) {
+        auto query = "DELETE FROM #ENTITY_NAME# WHERE #PRIMARY_KEY_NAME# = '" + #PRIMARY_KEY_NAME# + "'";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
     }
 
-    public void insert( bool reloadAfterInsert = false ) modify throws {
-        var query = "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
+    void insert( bool reloadAfterInsert = false ) {
+        auto query = "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
@@ -46,10 +52,10 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
         }
     }
 
-    public void insertIgnore( bool reloadAfterInsert = false ) modify throws {
-        var query = "INSERT IGNORE INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
+    void insertIgnore( bool reloadAfterInsert = false ) {
+        auto query = "INSERT IGNORE INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# )";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
@@ -63,10 +69,10 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
         }
     }
 
-    public void insertOrUpdate( bool reloadAfterInsert = false ) modify throws {
-        var query = "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# ) ON DUPLICATE KEY UPDATE #MEMBER_PAIR_WITHOUT_PRIMARY#";
+    void insertOrUpdate( bool reloadAfterInsert = false ) {
+        auto query = "INSERT INTO #ENTITY_NAME# ( #MEMBER_LIST# ) VALUES ( #MEMBER_VALUES# ) ON DUPLICATE KEY UPDATE #MEMBER_PAIR_WITHOUT_PRIMARY#";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
@@ -80,13 +86,13 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
         }
     }
 
-    public void loadByQuery( string query ) modify throws {
-        var error = mysql_query( DB, query );
+    void loadByQuery( string query ) {
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
 
-        var result = mysql_store_result( DB );
+        auto result = mysql_store_result( DB );
         if ( !mysql_fetch_row( result ) ) {
             throw "no result found";
         }
@@ -94,15 +100,15 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
 #MEMBER_LOAD#
     }
 
-    public void loadByPrimaryKey( #PRIMARY_KEY_TYPE# #PRIMARY_KEY_NAME# ) modify throws {
-        var query = "SELECT * FROM #ENTITY_NAME# WHERE #PRIMARY_KEY_NAME# = '" + #PRIMARY_KEY_NAME# + "'";
+    void loadByPrimaryKey( #PRIMARY_KEY_TYPE# #PRIMARY_KEY_NAME# ) {
+        auto query = "SELECT * FROM #ENTITY_NAME# WHERE #PRIMARY_KEY_NAME# = '" + #PRIMARY_KEY_NAME# + "'";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
 
-        var result = mysql_store_result( DB );
+        auto result = mysql_store_result( DB );
         if ( !mysql_fetch_row( result ) ) {
             throw "no result found";
         }
@@ -110,14 +116,14 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
 #MEMBER_LOAD#
     }
 
-    public void loadByResult( int result ) modify {
+    void loadByResult( int32_t result ) {
 #MEMBER_LOAD#
     }
 
-    public void update( bool reloadAfterUpdate = false ) modify throws {
-        var query = "UPDATE #ENTITY_NAME# SET #MEMBER_PAIR_WITHOUT_PRIMARY# WHERE #PRIMARY_KEY_NAME# = '" + #PRIMARY_KEY_NAME_PRETTY# + "'";
+    void update( bool reloadAfterUpdate = false ) {
+        auto query = "UPDATE #ENTITY_NAME# SET #MEMBER_PAIR_WITHOUT_PRIMARY# WHERE #PRIMARY_KEY_NAME# = '" + #PRIMARY_KEY_NAME_PRETTY# + "'";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
@@ -127,23 +133,24 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
         }
     }
 
-    public bool operator==( #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# other const ) const {
+    bool operator==( const #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#& other ) const {
         return #PRIMARY_KEY_NAME_PRETTY# == other.#PRIMARY_KEY_NAME_PRETTY#;
     }
 
-    public string =operator( string ) const {
+    string operator( string ) const {
         return "#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# { #MEMBER_VALUES# }";
     }
 
-    private int getLastInsertId() const throws {
-        var query = "SELECT LAST_INSERT_ID() AS id;";
+private:
+    int32_t getLastInsertId() const {
+        auto query = "SELECT LAST_INSERT_ID() AS id;";
 
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
 
-        var result = mysql_store_result( DB );
+        auto result = mysql_store_result( DB );
         if ( !result ) {
             throw mysql_error( DB );
         }
@@ -152,15 +159,19 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# {
             throw mysql_error( DB );
         }
 
-        return cast<int>( mysql_get_field_value( result, "id" ) );
+        return static_cast<int32_t>( mysql_get_field_value( result, "id" ) );
     }
 
-    private int DB const;
-}
+private:
+    int32_t DB const;
+};
 
 
-public object #TABLE_PREFIX##ENTITY_NAME_PRETTY#Collection implements ICollection { //<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> {
-    public void Constructor( int databaseHandle, string query = "" ) {
+class #TABLE_PREFIX##ENTITY_NAME_PRETTY#Collection implements ICollection
+{ //<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#>
+{
+public:
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY#Collection( int32_t databaseHandle, string query = "" ) {
         Collection = new Vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#>();
         DB = databaseHandle;
 
@@ -169,72 +180,71 @@ public object #TABLE_PREFIX##ENTITY_NAME_PRETTY#Collection implements ICollectio
         }
     }
 
-    public #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# at( int index ) const throws {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# at( int32_t index ) const {
         return Collection.at( index );
     }
 
-    public bool empty() const {
+    bool empty() const {
         return Collection.empty();
     }
 
-    public #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# first() const {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# first() const {
         return Collection.first();
     }
 
-    public Iterator<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> getIterator() const {
+    Iterator<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> getIterator() const {
         return Collection.getIterator();
     }
 
-    public #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# last() const {
+    #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# last() const {
         return Collection.last();
     }
 
-    public void loadByQuery( string query ) modify throws {
-        var error = mysql_query( DB, query );
+    void loadByQuery( string query ) {
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
 
         Collection.clear();
 
-        var result = mysql_store_result( DB );
+        auto result = mysql_store_result( DB );
         while ( mysql_fetch_row( result ) ) {
-            var record = new #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( DB );
+            auto record = new #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( DB );
             record.loadByResult( result );
 
             Collection.push_back( record );
         }
     }
 
-    public void loadByResult( int result ) modify throws {
+    void loadByResult( int32_t result ) {
         Collection.clear();
 
         while ( mysql_fetch_row( result ) ) {
-            var record = new #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( DB );
+            auto record = new #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#( DB );
             record.loadByResult( result );
 
             Collection.push_back( record );
         }
     }
 
-    public void pop_back() modify {
+    void pop_back() {
         Collection.pop_back();
     }
 
-    public void pop_front() modify {
+    void pop_front() {
         Collection.pop_front();
     }
 
-    public int size() const {
+    int32_t size() const {
         return Collection.size();
     }
 
-    public void push_back( #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# item ) modify {
+    void push_back( #TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX# item ) {
         Collection.push_back( item );
     }
 
-    private Vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> Collection;
-    private int DB const;
-}
-
-
+private:
+    vector<#TABLE_PREFIX##ENTITY_NAME_PRETTY##TABLE_POSTFIX#> Collection;
+    int32_t DB const;
+};

@@ -10,31 +10,29 @@
 
 #include "CodeGenerator.h"
 
-#include <fstream>
-#include <iostream>
-#include <sstream>
 #include <algorithm>
 #include <cstdlib>
+#include <fstream>
+#include <iostream>
 
 #include "../_config_/Config.h"
 
-using std::string;
-using std::vector;
-using std::map;
 
 // Helper: replace all occurrences of 'from' with 'to' in s.
-static void replaceAll(string& s, const string& from, const string& to)
+static void replaceAll(std::string& s, const std::string& from, const std::string& to)
 {
-    if (from.empty()) return;
+    if (from.empty())
+        return;
+
     size_t pos = 0;
-    while ((pos = s.find(from, pos)) != string::npos) {
+    while ((pos = s.find(from, pos)) != std::string::npos) {
         s.replace(pos, from.length(), to);
         pos += to.length();
     }
 }
 
 // Helper: write text to file, throws on failure
-static void writeFile(const string& filename, const string& text)
+static void writeFile(const std::string& filename, const std::string& text)
 {
     std::ofstream ofs(filename, std::ofstream::out | std::ofstream::trunc);
     if (!ofs.is_open()) {
@@ -106,9 +104,9 @@ void CodeGenerator::generateFunctions() const
     }
 
     // function template
-    string baseTemplate = Scanner(CONFIG_DIRECTORY + "Function.txt").getText();
+    std::string baseTemplate = Scanner(CONFIG_DIRECTORY + "Function.txt").getText();
 
-    string libraryImports = LINEBREAK;
+    std::string libraryImports = LINEBREAK;
     libraryImports += "// import all library files";
     libraryImports += LINEBREAK;
 
@@ -116,14 +114,14 @@ void CodeGenerator::generateFunctions() const
     for (const auto& pair : entities) {
         const EntityType& entity = pair.second;
 
-        string templ = baseTemplate;
+        std::string templ = baseTemplate;
 
         replaceAll(templ, TEMPLATE_ENTITY_NAME_PRETTY, Common::Utils::prettify(entity.Name));
         replaceAll(templ, TEMPLATE_PARAMETER_DECLARATION, generateParameterDeclaration(entity.Name, entity.Fields, true));
         replaceAll(templ, TEMPLATE_PARAMETER_USAGE, generateParameterUsage(entity.Name, entity.Fields, true));
         replaceAll(templ, TEMPLATE_RETURN_TYPE, generateReturnType(entity.Fields));
 
-        string outPath = Config::Output + "/Functions/" + Common::Utils::prettify(entity.Name) + ".os";
+        std::string outPath = Config::Output + "/Functions/" + Common::Utils::prettify(entity.Name) + ".os";
         writeFile(outPath, templ);
 
         libraryImports += "import " + Common::Utils::prettify(entity.Name) + ";" + LINEBREAK;
@@ -143,9 +141,9 @@ void CodeGenerator::generateProcedures() const {
         return;
     }
 
-    string baseTemplate = Scanner(CONFIG_DIRECTORY + "Procedure.txt").getText();
+    std::string baseTemplate = Scanner(CONFIG_DIRECTORY + "Procedure.txt").getText();
 
-    string libraryImports = LINEBREAK;
+    std::string libraryImports = LINEBREAK;
     libraryImports += "// import all library files";
     libraryImports += LINEBREAK;
 
@@ -153,13 +151,13 @@ void CodeGenerator::generateProcedures() const {
     for (const auto& pair : entities) {
         const EntityType& entity = pair.second;
 
-        string templ = baseTemplate;
+        std::string templ = baseTemplate;
 
         replaceAll(templ, TEMPLATE_ENTITY_NAME_PRETTY, Common::Utils::prettify(entity.Name));
         replaceAll(templ, TEMPLATE_PARAMETER_DECLARATION, generateParameterDeclaration(entity.Name, entity.Fields));
         replaceAll(templ, TEMPLATE_PARAMETER_USAGE, generateParameterUsage(entity.Name, entity.Fields));
 
-        string outPath = Config::Output + "/Procedures/" + Common::Utils::prettify(entity.Name) + ".os";
+        std::string outPath = Config::Output + "/Procedures/" + Common::Utils::prettify(entity.Name) + ".os";
         writeFile(outPath, templ);
 
         libraryImports += "import " + Common::Utils::prettify(entity.Name) + ";" + LINEBREAK;
@@ -173,9 +171,9 @@ void CodeGenerator::generateProcedures() const {
     std::cout << count << " procedure objects generated." << std::endl;
 }
 
-string CodeGenerator::generateLoaders(const string& /*entityName*/, const vector<FieldEntry>& fields, bool usePrimaryKey) const
+std::string CodeGenerator::generateLoaders(const std::string& /*entityName*/, const std::vector<FieldEntry>& fields, bool usePrimaryKey) const
 {
-    string result;
+    std::string result;
 
     for (const auto& field : fields) {
         if (!usePrimaryKey && field.RealName == PrimaryKeyName) continue;
@@ -193,27 +191,27 @@ void CodeGenerator::generateLookups()
     auto entities = mEntityLookup.getTables();
     if (entities.empty()) return;
 
-    string baseTemplate = Scanner(CONFIG_DIRECTORY + "Lookup.txt").getText();
+    std::string baseTemplate = Scanner(CONFIG_DIRECTORY + "Lookup.txt").getText();
 
-    string libraryImports = LINEBREAK;
+    std::string libraryImports = LINEBREAK;
     libraryImports += "// import all library files";
     libraryImports += LINEBREAK;
 
     int count = 0;
     for (const auto& kv : entities) {
-        const string& name = kv.first;
+        const std::string& name = kv.first;
         const EntityType& entity = kv.second;
 
         if (!entity.HasLookup) continue;
 
-        string templ = baseTemplate;
+        std::string templ = baseTemplate;
         replaceAll(templ, TEMPLATE_ENTITY_NAME_PRETTY, Common::Utils::prettify(name));
         replaceAll(templ, TEMPLATE_ENUM_DECLARATION, generateEnumDeclarations(entity));
         replaceAll(templ, TEMPLATE_ENUM_MEMBERS, generateEnumMembers(entity));
         replaceAll(templ, TEMPLATE_ENUM_FROM_TOKEN, generateEnumFromToken(Common::Utils::prettify(name), entity));
         replaceAll(templ, TEMPLATE_ENUM_TO_TOKEN, generateEnumToToken(Common::Utils::prettify(name), entity));
 
-        string outPath = Config::Output + "/Lookups/" + Common::Utils::prettify(name) + ".os";
+        std::string outPath = Config::Output + "/Lookups/" + Common::Utils::prettify(name) + ".os";
         writeFile(outPath, templ);
 
         libraryImports += "import " + Common::Utils::prettify(name) + ";" + LINEBREAK;
@@ -227,7 +225,7 @@ void CodeGenerator::generateLookups()
     std::cout << count << " lookup objects generated." << std::endl;
 
     if (count > 0) {
-        string keyLookupTemplate = Scanner(CONFIG_DIRECTORY + "KeyLookup.txt").getText();
+        std::string keyLookupTemplate = Scanner(CONFIG_DIRECTORY + "KeyLookup.txt").getText();
         // replace user templates in keyLookupTemplate
         // copy of replaceUserTemplates but local
         auto userTemplates = mTemplateLookup.getTemplates();
@@ -239,8 +237,8 @@ void CodeGenerator::generateLookups()
     }
 }
 
-string CodeGenerator::generateEnumDeclarations(const EntityType& entity) const {
-    string result;
+std::string CodeGenerator::generateEnumDeclarations(const EntityType& entity) const {
+    std::string result;
     const auto& tokens = entity.Tokens;
     for (size_t i = 0; i < tokens.size(); ++i) {
         const auto& t = tokens[i];
@@ -253,8 +251,8 @@ string CodeGenerator::generateEnumDeclarations(const EntityType& entity) const {
     return result + ";";
 }
 
-string CodeGenerator::generateEnumFromToken(const string& type, const EntityType& entity) const {
-    string result;
+std::string CodeGenerator::generateEnumFromToken(const std::string& type, const EntityType& entity) const {
+    std::string result;
     for (const auto& t : entity.Tokens) {
         if (!result.empty()) result += LINEBREAK;
         result += "        if ( token == \"" + t.Token + "\" ) return " + type + "." + t.Token + ";";
@@ -262,8 +260,8 @@ string CodeGenerator::generateEnumFromToken(const string& type, const EntityType
     return result;
 }
 
-string CodeGenerator::generateEnumMembers(const EntityType& entity) const {
-    string result;
+std::string CodeGenerator::generateEnumMembers(const EntityType& entity) const {
+    std::string result;
     for (size_t i = 0; i < entity.Tokens.size(); ++i) {
         const auto& t = entity.Tokens[i];
         if (!result.empty()) {
@@ -275,8 +273,8 @@ string CodeGenerator::generateEnumMembers(const EntityType& entity) const {
     return result + ";";
 }
 
-string CodeGenerator::generateEnumToToken(const string& type, const EntityType& entity) const {
-    string result;
+std::string CodeGenerator::generateEnumToToken(const std::string& type, const EntityType& entity) const {
+    std::string result;
     for (const auto& t : entity.Tokens) {
         if (!result.empty()) result += LINEBREAK;
         result += "        if ( id == " + type + "." + t.Token + " ) return \"" + t.Token + "\";";
@@ -284,8 +282,8 @@ string CodeGenerator::generateEnumToToken(const string& type, const EntityType& 
     return result;
 }
 
-string CodeGenerator::generateMemberDecl(const string& /*entityName*/, const vector<FieldEntry>& fields) const {
-    string result;
+std::string CodeGenerator::generateMemberDecl(const std::string& /*entityName*/, const std::vector<FieldEntry>& fields) const {
+    std::string result;
     for (const auto& field : fields) {
         if (!result.empty()) result += LINEBREAK;
         result += MEMBER_DECLARATION_PREFIX + field.PrettyType + " " + field.PrettyName + ";";
@@ -293,8 +291,8 @@ string CodeGenerator::generateMemberDecl(const string& /*entityName*/, const vec
     return result;
 }
 
-string CodeGenerator::generateMemberList(const string& /*entityName*/, const vector<FieldEntry>& fields, bool usePrimaryKey) const {
-    string result;
+std::string CodeGenerator::generateMemberList(const std::string& /*entityName*/, const std::vector<FieldEntry>& fields, bool usePrimaryKey) const {
+    std::string result;
     for (const auto& field : fields) {
         if (!usePrimaryKey && field.RealName == PrimaryKeyName) continue;
         if (!result.empty()) result += ", ";
@@ -303,8 +301,8 @@ string CodeGenerator::generateMemberList(const string& /*entityName*/, const vec
     return result;
 }
 
-string CodeGenerator::generateMemberPairs(const string& /*entityName*/, const vector<FieldEntry>& fields, bool usePrimaryKey) const {
-    string result;
+std::string CodeGenerator::generateMemberPairs(const std::string& /*entityName*/, const std::vector<FieldEntry>& fields, bool usePrimaryKey) const {
+    std::string result;
     for (const auto& field : fields) {
         if (!usePrimaryKey && field.RealName == PrimaryKeyName) continue;
         if (!result.empty()) result += ", ";
@@ -317,8 +315,8 @@ string CodeGenerator::generateMemberPairs(const string& /*entityName*/, const ve
     return result;
 }
 
-string CodeGenerator::generateMemberValues(const string& /*entityName*/, const vector<FieldEntry>& fields, bool usePrimaryKey) const {
-    string result;
+std::string CodeGenerator::generateMemberValues(const std::string& /*entityName*/, const std::vector<FieldEntry>& fields, bool usePrimaryKey) const {
+    std::string result;
     for (const auto& field : fields) {
         if (!usePrimaryKey && field.RealName == PrimaryKeyName) continue;
         if (!result.empty()) result += ", ";
@@ -331,8 +329,8 @@ string CodeGenerator::generateMemberValues(const string& /*entityName*/, const v
     return result;
 }
 
-string CodeGenerator::generateParameterDeclaration(const string& /*entityName*/, const vector<FieldEntry>& fields, bool /*skipFirst*/) const {
-    string result;
+std::string CodeGenerator::generateParameterDeclaration(const std::string& /*entityName*/, const std::vector<FieldEntry>& fields, bool /*skipFirst*/) const {
+    std::string result;
     for (const auto& field : fields) {
         if (field.PrettyName.empty()) continue; // return type in Slang had no PrettyName
         if (!result.empty()) result += " ";
@@ -341,8 +339,8 @@ string CodeGenerator::generateParameterDeclaration(const string& /*entityName*/,
     return result;
 }
 
-string CodeGenerator::generateParameterUsage(const string& /*entityName*/, const vector<FieldEntry>& fields, bool /*skipFirst*/) const {
-    string result;
+std::string CodeGenerator::generateParameterUsage(const std::string& /*entityName*/, const std::vector<FieldEntry>& fields, bool /*skipFirst*/) const {
+    std::string result;
     for (const auto& field : fields) {
         if (field.PrettyName.empty()) continue;
         if (!result.empty()) result += ", ";
@@ -355,7 +353,7 @@ string CodeGenerator::generateParameterUsage(const string& /*entityName*/, const
     return result;
 }
 
-string CodeGenerator::generateReturnType(const vector<FieldEntry>& fields) const {
+std::string CodeGenerator::generateReturnType(const std::vector<FieldEntry>& fields) const {
     for (const auto& field : fields) {
         // the Slang code used the first field as the return type for functions
         return field.PrettyType;
@@ -367,10 +365,10 @@ void CodeGenerator::generateTables() {
     auto entities = mEntityLookup.getTables();
     if (entities.empty()) return;
 
-    string baseTemplateWithId = Scanner(CONFIG_DIRECTORY + "table_with_id.txt").getText();
-    string baseTemplateWithoutId = Scanner(CONFIG_DIRECTORY + "table_without_id.txt").getText();
+    std::string baseTemplateWithId = Scanner(CONFIG_DIRECTORY + "table_with_id.txt").getText();
+    std::string baseTemplateWithoutId = Scanner(CONFIG_DIRECTORY + "table_without_id.txt").getText();
 
-    string libraryImports = LINEBREAK;
+    std::string libraryImports = LINEBREAK;
     libraryImports += "// import all library files";
     libraryImports += LINEBREAK;
 
@@ -378,10 +376,10 @@ void CodeGenerator::generateTables() {
 
     int count = 0;
     for (const auto& kv : entities) {
-        const string& name = kv.first;
+        const std::string& name = kv.first;
         const EntityType& entity = kv.second;
 
-        string templ;
+        std::string templ;
         // find if idField exists in entity.Fields by RealName
         bool hasId = false;
         for (const auto& f : entity.Fields) {
@@ -395,7 +393,7 @@ void CodeGenerator::generateTables() {
         replaceSpecialTemplates(templ, entity);
         replaceUserTemplates(templ);
 
-        string outPath = Config::Output + "/Tables/" + Common::Utils::prettify(name) + ".os";
+        std::string outPath = Config::Output + "/Tables/" + Common::Utils::prettify(name) + ".os";
         writeFile(outPath, templ);
 
         libraryImports += "import " + Common::Utils::prettify(name) + ";" + LINEBREAK;
@@ -409,7 +407,7 @@ void CodeGenerator::generateTables() {
     std::cout << count << " table objects generated." << std::endl;
 }
 
-string CodeGenerator::generateUpdates(const string& /*entityName*/, const vector<FieldEntry>& /*fields*/, bool /*usePrimaryKey*/) const {
+std::string CodeGenerator::generateUpdates(const std::string& /*entityName*/, const std::vector<FieldEntry>& /*fields*/, bool /*usePrimaryKey*/) const {
     return MEMBER_LOAD_PREFIX + "// UPDATE: not yet implemented";
 }
 
@@ -417,10 +415,10 @@ void CodeGenerator::generateViews() {
     auto entities = mEntityLookup.getViews();
     if (entities.empty()) return;
 
-    string baseTemplateWithId = Scanner(CONFIG_DIRECTORY + "view_with_id.txt").getText();
-    string baseTemplateWithoutId = Scanner(CONFIG_DIRECTORY + "view_without_id.txt").getText();
+    std::string baseTemplateWithId = Scanner(CONFIG_DIRECTORY + "view_with_id.txt").getText();
+    std::string baseTemplateWithoutId = Scanner(CONFIG_DIRECTORY + "view_without_id.txt").getText();
 
-    string libraryImports = LINEBREAK;
+    std::string libraryImports = LINEBREAK;
     libraryImports += "// import all library files";
     libraryImports += LINEBREAK;
 
@@ -428,10 +426,10 @@ void CodeGenerator::generateViews() {
 
     int count = 0;
     for (const auto& kv : entities) {
-        const string& name = kv.first;
+        const std::string& name = kv.first;
         const EntityType& entity = kv.second;
 
-        string templ;
+        std::string templ;
         bool hasId = false;
         for (const auto& f : entity.Fields) {
             if (f.RealName == PrimaryKeyName) { hasId = true; break; }
@@ -442,7 +440,7 @@ void CodeGenerator::generateViews() {
         replaceSpecialTemplates(templ, entity);
         replaceUserTemplates(templ);
 
-        string outPath = Config::Output + "/Views/" + Common::Utils::prettify(name) + ".os";
+        std::string outPath = Config::Output + "/Views/" + Common::Utils::prettify(name) + ".os";
         writeFile(outPath, templ);
 
         libraryImports += "import " + Common::Utils::prettify(name) + ";" + LINEBREAK;
@@ -471,10 +469,10 @@ void CodeGenerator::prepareFolders() {
     std::system(cmd.c_str());
 }
 
-void CodeGenerator::replaceSpecialTemplates(string& templ, const EntityType& entity) {
+void CodeGenerator::replaceSpecialTemplates(std::string& templ, const EntityType& entity) {
     const auto& fields = entity.Fields;
 
-    string primaryKeyType;
+    std::string primaryKeyType;
     for (const auto& field : fields) {
         if (field.RealName == PrimaryKeyName) {
             primaryKeyType = field.PrettyType;
@@ -485,7 +483,7 @@ void CodeGenerator::replaceSpecialTemplates(string& templ, const EntityType& ent
     replaceAll(templ, TEMPLATE_ENTITY_NAME, entity.Name);
     replaceAll(templ, TEMPLATE_ENTITY_NAME_PRETTY, Common::Utils::prettify(entity.Name));
     // uppercase helper
-    string upper = entity.Name;
+    std::string upper = entity.Name;
     std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c){ return std::toupper(c); });
     replaceAll(templ, TEMPLATE_ENTITY_NAME_UPPERCASE, upper);
 
@@ -501,7 +499,7 @@ void CodeGenerator::replaceSpecialTemplates(string& templ, const EntityType& ent
     replaceAll(templ, TEMPLATE_PRIMARY_KEY_TYPE, primaryKeyType);
 }
 
-void CodeGenerator::replaceUserTemplates(string& templ) const {
+void CodeGenerator::replaceUserTemplates(std::string& templ) const {
     auto userTemplates = mTemplateLookup.getTemplates();
     for (const auto& p : userTemplates) {
         replaceAll(templ, p.first, p.second);

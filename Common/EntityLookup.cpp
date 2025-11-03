@@ -1,7 +1,6 @@
 
 #include "EntityLookup.h"
 
-#include <iostream>
 #include <mariadb/mysql.h>
 
 #include "../_config_/Config.h"

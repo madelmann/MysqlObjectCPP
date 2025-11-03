@@ -1,30 +1,36 @@
 
-public void #ENTITY_NAME_PRETTY#( int DB, #PARAMETER_DECLARATION# bool trace = false ) modify throws {
-    var query = "CALL #ENTITY_NAME_PRETTY#( #PARAMETER_USAGE# ); ";
+#include <ctime>
+#include <string>
+#include <mariadb/mysql.h>
 
-    var startTime = time();
+using std::string;
+
+void #ENTITY_NAME_PRETTY#( int32_t DB, #PARAMETER_DECLARATION# bool trace = false )
+{
+    auto query = "CALL #ENTITY_NAME_PRETTY#( #PARAMETER_USAGE# );";
+
+    auto startTime = time();
 
     try {
-        var error = mysql_query( DB, query );
+        auto error = mysql_query( DB, query );
         if ( error ) {
             throw mysql_error( DB );
         }
 
-        var result = mysql_store_result( DB );
+        auto result = mysql_store_result( DB );
         if ( !result ) {
             throw mysql_error( DB );
         }
 
         mysql_free_result( result );
     }
-    catch ( string e ) {
-        print( "Exception: " + e );
+    catch ( std::string e ) {
+        std::cout << "Exception: " << e << std::endl;
     }
 
     if ( trace ) {
-        var duration = time() - startTime;
+        auto duration = time() - startTime;
 
-        print( "Executing <" + query + "> in " + duration + "s" );
+        std::cout << "Executing <" + query + "> in " << duration << "s" << std::endl;
     }
 }
-
