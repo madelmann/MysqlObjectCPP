@@ -10,13 +10,13 @@
 #include "../Common/ConfigLoader.h"
 
 // Local generator
-#include "../cryptofox/libs/Database/Driver.hpp"
-#include "../cryptofox/libs/Database/Functions/GetParameter.hpp"
-#include "../cryptofox/libs/Database/Lookups/Broker.hpp"
-#include "../cryptofox/libs/Database/Procedures/SetParameter.hpp"
-#include "../cryptofox/libs/Database/Tables/Broker.hpp"
-#include "../cryptofox/libs/Database/Views/VParameter.hpp"
-#include "../cryptofox/libs/Database/KeyLookup.hpp"
+#include "../projects/generated/cryptofox/libs/Database/Driver.hpp"
+#include "../projects/generated/cryptofox/libs/Database/Functions/GetParameter.hpp"
+#include "../projects/generated/cryptofox/libs/Database/Lookups/Broker.hpp"
+#include "../projects/generated/cryptofox/libs/Database/Procedures/SetParameter.hpp"
+#include "../projects/generated/cryptofox/libs/Database/Tables/Broker.hpp"
+#include "../projects/generated/cryptofox/libs/Database/Views/VParameter.hpp"
+#include "../projects/generated/cryptofox/libs/Database/KeyLookup.hpp"
 
 
 MYSQL* mDatabaseHandle{nullptr};

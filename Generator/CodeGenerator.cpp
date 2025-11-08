@@ -99,9 +99,9 @@ void CodeGenerator::disconnect()
 
 void CodeGenerator::generateDriver()
 {
-    std::string keyLookupTemplate = Scanner(CONFIG_DIRECTORY + "Driver.txt").getText();
+    auto driverTemplate = Scanner(CONFIG_DIRECTORY + "Driver.txt").getText();
 
-    writeFile(Config::Output + "/Driver.hpp", keyLookupTemplate);
+    writeFile(Config::Output + "/Driver.hpp", driverTemplate);
 }
 
 void CodeGenerator::generateFunctions()
@@ -115,7 +115,7 @@ void CodeGenerator::generateFunctions()
     std::string baseTemplate = Scanner(CONFIG_DIRECTORY + "Function.txt").getText();
 
     std::string libraryImports = LINEBREAK;
-    libraryImports += "// import all library files";
+    libraryImports += "// include all library files";
     libraryImports += LINEBREAK;
 
     int count = 0;
@@ -153,7 +153,7 @@ void CodeGenerator::generateProcedures()
     std::string baseTemplate = Scanner(CONFIG_DIRECTORY + "Procedure.txt").getText();
 
     std::string libraryImports = LINEBREAK;
-    libraryImports += "// import all library files";
+    libraryImports += "// include all library files";
     libraryImports += LINEBREAK;
 
     int count = 0;
@@ -210,7 +210,7 @@ void CodeGenerator::generateLookups()
     std::string baseTemplate = Scanner(CONFIG_DIRECTORY + "Lookup.txt").getText();
 
     std::string libraryImports = LINEBREAK;
-    libraryImports += "// import all library files";
+    libraryImports += "// include all library files";
     libraryImports += LINEBREAK;
 
     int count = 0;
@@ -325,7 +325,8 @@ std::string CodeGenerator::generateMemberPairs(const std::string& /*entityName*/
         if (!result.empty()) result += ", ";
         if (field.RealType == "datetime" || field.RealType == "timestamp") {
             result += "`" + field.RealName + "` = NULLIF('\" << " + field.PrettyName + " << \"', '')";
-        } else {
+        }
+        else {
             result += "`" + field.RealName + "` = '\" << " + field.PrettyName + " << \"'";
         }
     }
@@ -339,7 +340,8 @@ std::string CodeGenerator::generateMemberValues(const std::string& /*entityName*
         if (!result.empty()) result += ", ";
         if (field.RealType == "datetime" || field.RealType == "timestamp") {
             result += "NULLIF('\" << " + field.PrettyName + " << \"', '')";
-        } else {
+        }
+        else {
             result += "'\" << " + field.PrettyName + " << \"'";
         }
     }
@@ -363,7 +365,8 @@ std::string CodeGenerator::generateParameterUsage(const std::string& /*entityNam
         if (!result.empty()) result += ", ";
         if (field.RealType == "datetime" || field.RealType == "timestamp") {
             result += "NULLIF('\" + " + field.PrettyName + " + \"', '')";
-        } else {
+        }
+        else {
             result += "'\" + " + field.PrettyName + " + \"'";
         }
     }
@@ -386,7 +389,7 @@ void CodeGenerator::generateTables() {
     std::string baseTemplateWithoutId = Scanner(CONFIG_DIRECTORY + "table_without_id.txt").getText();
 
     std::string libraryImports = LINEBREAK;
-    libraryImports += "// import all library files";
+    libraryImports += "// include all library files";
     libraryImports += LINEBREAK;
 
     FieldEntry idField(PrimaryKeyName, "Id", "int", "int");
@@ -436,7 +439,7 @@ void CodeGenerator::generateViews() {
     std::string baseTemplateWithoutId = Scanner(CONFIG_DIRECTORY + "view_without_id.txt").getText();
 
     std::string libraryImports = LINEBREAK;
-    libraryImports += "// import all library files";
+    libraryImports += "// include all library files";
     libraryImports += LINEBREAK;
 
     FieldEntry idField(PrimaryKeyName, "Id", "int", "int");
