@@ -49,6 +49,11 @@ endfunction()
 
 function(_handle_modules_pre_linker modules)
 
+    list(FIND modules "base64" found)
+    if ( ${found} GREATER -1 )
+        _handle_pre_base64()
+    endif()
+
     list(FIND modules "curl" found)
     if ( ${found} GREATER -1 )
         _handle_pre_curl()
@@ -57,6 +62,11 @@ function(_handle_modules_pre_linker modules)
     list(FIND modules "json" found)
     if ( ${found} GREATER -1 )
         _handle_pre_json()
+    endif()
+
+    list(FIND modules "mq" found)
+    if ( ${found} GREATER -1 )
+        _handle_pre_mq()
     endif()
 
     list(FIND modules "mysql" found)
@@ -74,6 +84,11 @@ endfunction()
 
 function(_handle_modules_post_linker modules target)
 
+    list(FIND modules "base64" found)
+    if ( ${found} GREATER -1 )
+        _handle_post_base64(${target})
+    endif()
+
     list(FIND modules "curl" found)
     if ( ${found} GREATER -1 )
         _handle_post_curl(${target})
@@ -82,6 +97,11 @@ function(_handle_modules_post_linker modules target)
     list(FIND modules "json" found)
     if ( ${found} GREATER -1 )
         _handle_post_json(${target})
+    endif()
+
+    list(FIND modules "mq" found)
+    if ( ${found} GREATER -1 )
+        _handle_post_mq(${target})
     endif()
 
     list(FIND modules "mysql" found)
@@ -95,6 +115,42 @@ function(_handle_modules_post_linker modules target)
     endif()
 
 endfunction()
+
+###############################
+### BASE64
+
+function(_base64_check_existence)
+
+    # make sure the appropriate environment variable is set!
+    if("${BUILD_BASE64_INC}" STREQUAL "")
+        MESSAGE(FATAL_ERROR "BUILD_BASE64_INC needed for base64!")
+    endif()
+
+    if("${BUILD_BASE64_LIB}" STREQUAL "")
+        MESSAGE(FATAL_ERROR "BUILD_BASE64_LIB needed for base64!")
+    endif()
+
+endfunction()
+
+
+function(_handle_post_base64 TARGET)
+
+    _base64_check_existence()
+    target_link_directories(${TARGET} PRIVATE ${BUILD_BASE64_LIB})
+    target_link_libraries(${TARGET} base64cpp)
+
+endfunction()
+
+
+function(_handle_pre_base64)
+
+    _base64_check_existence()
+    include_directories(${BUILD_BASE64_INC})
+
+endfunction()
+
+### CURL
+###############################
 
 ###############################
 ### CURL
@@ -116,7 +172,8 @@ endfunction()
 function(_handle_post_curl TARGET)
 
     _curl_check_existence()
-    target_link_libraries(${TARGET} curl)
+    target_link_directories(${TARGET} PRIVATE ${BUILD_CURL_LIB})
+    target_link_libraries(${TARGET} curlcpp curl)
 
 endfunction()
 
@@ -166,10 +223,12 @@ function(_json_check_existence)
 
 endfunction()
 
+
 function(_handle_post_json TARGET)
 
     # for a proper library this also setups any required include directories or other compilation options
     _json_check_existence()
+    target_link_directories(${TARGET} PRIVATE ${BUILD_JSON_LIB})
     target_link_libraries(${TARGET} jsoncpp)    # using jsoncpp
 
 endfunction()
@@ -205,6 +264,7 @@ endfunction()
 function(_handle_post_mysql TARGET)
 
     _mysql_check_existence()
+    target_link_directories(${TARGET} PRIVATE ${BUILD_MARIADB_LIB})
     target_link_libraries(${TARGET} mariadbclient)
 
 endfunction()
@@ -217,7 +277,43 @@ function(_handle_pre_mysql)
 
 endfunction()
 
-### MYSQL
+### MARIADB
+###############################
+
+###############################
+### MQ
+
+function(_mq_check_existence)
+
+    # make sure the appropriate environment variable is set!
+    if("${BUILD_MQ_INC}" STREQUAL "")
+        MESSAGE(FATAL_ERROR "BUILD_MQ_INC needed for mq!")
+    endif()
+
+    if("${BUILD_MQ_LIB}" STREQUAL "")
+        MESSAGE(FATAL_ERROR "BUILD_MQ_LIB needed for mq!")
+    endif()
+
+endfunction()
+
+
+function(_handle_post_mq TARGET)
+
+    _mq_check_existence()
+    target_link_directories(${TARGET} PRIVATE ${BUILD_MQ_LIB})
+    target_link_libraries(${TARGET} mqcpp)
+
+endfunction()
+
+
+function(_handle_pre_mq)
+
+    _mq_check_existence()
+    include_directories(${BUILD_MQ_INC})
+
+endfunction()
+
+### MQ
 ###############################
 
 ###############################
@@ -246,10 +342,12 @@ function(_yaml_check_existence)
 
 endfunction()
 
+
 function(_handle_post_yaml TARGET)
 
     # for a proper library this also setups any required include directories or other compilation options
     _yaml_check_existence()
+    target_link_directories(${TARGET} PRIVATE ${YAML_INCLUDE_DIR})
     target_link_libraries(${TARGET} yaml-cpp)    # using yaml-cpp
 
 endfunction()
