@@ -1,10 +1,10 @@
 #pragma once
 
 // Standard library
+#include <mariadb/mysql.h>
 #include <sstream>
 #include <string>
 #include <vector>
-#include <mariadb/mysql.h>
 
 // Project includes
 #include "DatatypeMapper.h"
@@ -15,40 +15,38 @@
 /// pretty (generated-code) names and types.
 class FieldEntry
 {
-public:
+   public:
 
-    std::string PrettyName;
-    std::string PrettyType;
-    std::string RealName;
-    std::string RealType;
+      std::string PrettyName;
+      std::string PrettyType;
+      std::string RealName;
+      std::string RealType;
 
-    FieldEntry() = default;
-    FieldEntry(const std::string& realName,
-               const std::string& prettyName,
-               const std::string& realType,
-               const std::string& prettyType)
-    : PrettyName(prettyName),
-      PrettyType(prettyType),
-      RealName(realName),
-      RealType(realType)
-    { }
+      FieldEntry() = default;
+      FieldEntry( const std::string& realName, const std::string& prettyName, const std::string& realType, const std::string& prettyType )
+         : PrettyName( prettyName )
+         , PrettyType( prettyType )
+         , RealName( realName )
+         , RealType( realType )
+      {}
 
-    bool operator==(const FieldEntry& other) const {
-        return RealName == other.RealName;
-    }
+      bool operator==( const FieldEntry& other ) const
+      {
+         return RealName == other.RealName;
+      }
 
-    bool operator==(const std::string& realName) const {
-        return RealName == realName;
-    }
+      bool operator==( const std::string& realName ) const
+      {
+         return RealName == realName;
+      }
 
-    std::string toString() const {
-        std::ostringstream ss;
-        ss << "FieldEntry { 'RealName': '" << RealName
-           << "', 'PrettyName': '" << PrettyName
-           << "', 'RealType': '" << RealType
-           << "', 'PrettyType': '" << PrettyType << "' }";
-        return ss.str();
-    }
+      std::string toString() const
+      {
+         std::ostringstream ss;
+         ss << "FieldEntry { 'RealName': '" << RealName << "', 'PrettyName': '" << PrettyName << "', 'RealType': '" << RealType
+            << "', 'PrettyType': '" << PrettyType << "' }";
+         return ss.str();
+      }
 };
 
 /// FieldLookup
@@ -58,32 +56,34 @@ public:
 /// throw std::runtime_error on MySQL or parsing errors.
 class FieldLookup
 {
-public:
-    FieldLookup();
-    ~FieldLookup() = default;
+   public:
 
-    // Non-copyable to match typical resource-like helpers (optional tweak)
-    FieldLookup(const FieldLookup&) = delete;
-    FieldLookup& operator=(const FieldLookup&) = delete;
+      FieldLookup();
+      ~FieldLookup() = default;
 
-    // Movable
-    FieldLookup(FieldLookup&&) noexcept = default;
-    FieldLookup& operator=(FieldLookup&&) noexcept = default;
+      // Non-copyable to match typical resource-like helpers (optional tweak)
+      FieldLookup( const FieldLookup& )            = delete;
+      FieldLookup& operator=( const FieldLookup& ) = delete;
 
-    /// Retrieve columns for the given entity/table from information_schema.columns.
-    /// Parameters:
-    ///  - db: a valid, connected MYSQL* handle (must not be null)
-    ///  - entityName: the table name to query
-    ///
-    /// Returns a vector of FieldEntry with pretty names and mapped types.
-    /// Throws std::runtime_error on MySQL errors.
-    std::vector<FieldEntry> getFields(MYSQL* db, const std::string& entityName) const;
+      // Movable
+      FieldLookup( FieldLookup&& ) noexcept            = default;
+      FieldLookup& operator=( FieldLookup&& ) noexcept = default;
 
-    /// Retrieve parameters for the given routine (function/procedure) from
-    /// information_schema.parameters.
-    std::vector<FieldEntry> getParameters(MYSQL* db, const std::string& entityName) const;
+      /// Retrieve columns for the given entity/table from information_schema.columns.
+      /// Parameters:
+      ///  - db: a valid, connected MYSQL* handle (must not be null)
+      ///  - entityName: the table name to query
+      ///
+      /// Returns a vector of FieldEntry with pretty names and mapped types.
+      /// Throws std::runtime_error on MySQL errors.
+      std::vector<FieldEntry> getFields( MYSQL* db, const std::string& entityName ) const;
 
-private:
-    // Maps database data types to the project's pretty types.
-    DatatypeMapper mDatatypeMapper;
+      /// Retrieve parameters for the given routine (function/procedure) from
+      /// information_schema.parameters.
+      std::vector<FieldEntry> getParameters( MYSQL* db, const std::string& entityName ) const;
+
+   private:
+
+      // Maps database data types to the project's pretty types.
+      DatatypeMapper mDatatypeMapper;
 };

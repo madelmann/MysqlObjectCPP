@@ -1,9 +1,9 @@
 #pragma once
 
 #include <map>
+#include <mariadb/mysql.h>
 #include <string>
 #include <vector>
-#include <mariadb/mysql.h>
 
 // Project imports
 #include "Consts.h"
@@ -14,69 +14,74 @@
 
 class EntityType
 {
-public:
+   public:
 
-	std::vector<FieldEntry> Fields;
-	bool HasLookup;
-	std::string Name;
-	std::vector<TokenEntity> Tokens;
-	std::string Type;
+      std::vector<FieldEntry>  Fields;
+      bool                     HasLookup;
+      std::string              Name;
+      std::vector<TokenEntity> Tokens;
+      std::string              Type;
 
-	EntityType() = default;
+      EntityType() = default;
 
-	EntityType( std::string name, std::string type, bool hasLookup, std::vector<FieldEntry> fields, std::vector<TokenEntity> tokens )
-	{
-		Fields    = fields;
-		HasLookup = hasLookup;
-		Name      = name;
-		Tokens    = tokens;
-		Type      = type;
-	}
+      EntityType( std::string name, std::string type, bool hasLookup, std::vector<FieldEntry> fields, std::vector<TokenEntity> tokens )
+      {
+         Fields    = fields;
+         HasLookup = hasLookup;
+         Name      = name;
+         Tokens    = tokens;
+         Type      = type;
+      }
 
-	std::string toString() const {
-		return Name;
-	}
+      std::string toString() const
+      {
+         return Name;
+      }
 };
 
 class EntityLookup
 {
-public:
+   public:
 
-	EntityLookup( MYSQL* databaseHandle, std::string databaseName );
+      EntityLookup( MYSQL* databaseHandle, std::string databaseName );
 
-	void fetchEntities();
-	EntityType getEntity( std::string entityName ) const;
+      void       fetchEntities();
+      EntityType getEntity( std::string entityName ) const;
 
-	std::map<std::string, EntityType> getFunctions() const {
-		return mFunctions;
-	}
+      std::map<std::string, EntityType> getFunctions() const
+      {
+         return mFunctions;
+      }
 
-	std::map<std::string, EntityType> getProcedures() const {
-		return mProcedures;
-	}
+      std::map<std::string, EntityType> getProcedures() const
+      {
+         return mProcedures;
+      }
 
-	std::map<std::string, EntityType> getTables() const {
-		return mTables;
-	}
+      std::map<std::string, EntityType> getTables() const
+      {
+         return mTables;
+      }
 
-	std::map<std::string, EntityType> getViews() const {
-		return mViews;
-	}
+      std::map<std::string, EntityType> getViews() const
+      {
+         return mViews;
+      }
 
-private:
+   private:
 
-	std::map<std::string, EntityType> fetchFunctions() const;
-	std::map<std::string, EntityType> fetchProcedures() const;
-	std::map<std::string, EntityType> getEntitiesByType( std::string entityType ) const;
+      std::map<std::string, EntityType> fetchFunctions() const;
+      std::map<std::string, EntityType> fetchProcedures() const;
+      std::map<std::string, EntityType> getEntitiesByType( std::string entityType ) const;
 
-private:
+   private:
 
-	MYSQL* mDatabaseHandle;
-	std::string mDatabaseName;
-	FieldLookup mFieldLookup;
-	std::map<std::string, EntityType> mFunctions;
-	std::map<std::string, EntityType> mProcedures;
-	std::map<std::string, EntityType> mTables;
-	TokenLookup mTokenLookup;
-	std::map<std::string, EntityType> mViews;
+      MYSQL*                            mDatabaseHandle;
+      std::string                       mDatabaseName;
+      FieldLookup                       mFieldLookup;
+      std::map<std::string, EntityType> mFunctions;
+      std::map<std::string, EntityType> mProcedures;
+      std::map<std::string, EntityType> mTables;
+      TokenLookup                       mTokenLookup;
+      std::map<std::string, EntityType> mViews;
 };

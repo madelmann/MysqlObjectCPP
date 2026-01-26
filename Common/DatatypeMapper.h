@@ -11,21 +11,21 @@
 
 class DatatypeMapper
 {
-public:
+   public:
 
-	DatatypeMapper();
+      DatatypeMapper();
 
-public:
+   public:
 
-	void addType( std::string left, std::string right );
-	std::string lookupType( const std::string& type ) const;
+      void        addType( std::string left, std::string right );
+      std::string lookupType( const std::string& type ) const;
 
-private:
+   private:
 
-	void insertPair( const std::string& line );
-	void load();
+      void insertPair( const std::string& line );
+      void load();
 
-private:
+   private:
 
-    std::map<std::string, std::string> mDataTypes;
+      std::map<std::string, std::string> mDataTypes;
 };

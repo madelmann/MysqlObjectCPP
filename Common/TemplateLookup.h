@@ -1,9 +1,9 @@
 #pragma once
 
 // Standard library
+#include <cstddef>
 #include <map>
 #include <string>
-#include <cstddef>
 
 // TemplateLookup
 //
@@ -13,34 +13,37 @@
 // those project headers.
 class TemplateLookup
 {
-public:
-    TemplateLookup() = default;
-    ~TemplateLookup() = default;
+   public:
 
-    // Non-copyable
-    TemplateLookup(const TemplateLookup&) = delete;
-    TemplateLookup& operator=(const TemplateLookup&) = delete;
+      TemplateLookup()  = default;
+      ~TemplateLookup() = default;
 
-    // Movable
-    TemplateLookup(TemplateLookup&&) noexcept = default;
-    TemplateLookup& operator=(TemplateLookup&&) noexcept = default;
+      // Non-copyable
+      TemplateLookup( const TemplateLookup& )            = delete;
+      TemplateLookup& operator=( const TemplateLookup& ) = delete;
 
-    /// Load templates from CONFIG_DIRECTORY + "Templates.txt".
-    /// Existing templates are cleared first. The implementation may throw on I/O errors.
-    void fetchTemplates();
+      // Movable
+      TemplateLookup( TemplateLookup&& ) noexcept            = default;
+      TemplateLookup& operator=( TemplateLookup&& ) noexcept = default;
 
-    /// Access the template map.
-    const std::map<std::string, std::string>& getTemplates() const noexcept;
+      /// Load templates from CONFIG_DIRECTORY + "Templates.txt".
+      /// Existing templates are cleared first. The implementation may throw on I/O errors.
+      void fetchTemplates();
 
-    /// Iteration helpers to allow range-for over TemplateLookup.
-    std::map<std::string, std::string>::const_iterator begin() const noexcept;
-    std::map<std::string, std::string>::const_iterator end()   const noexcept;
+      /// Access the template map.
+      const std::map<std::string, std::string>& getTemplates() const noexcept;
 
-private:
-    // Utility helpers used by the implementation (defined in .cpp)
-    static void skipToQuote(const std::string& text, std::size_t& pos);
-    static std::string parseValue(const std::string& text, std::size_t& pos);
+      /// Iteration helpers to allow range-for over TemplateLookup.
+      std::map<std::string, std::string>::const_iterator begin() const noexcept;
+      std::map<std::string, std::string>::const_iterator end() const noexcept;
 
-private:
-    std::map<std::string, std::string> mTemplates;
+   private:
+
+      // Utility helpers used by the implementation (defined in .cpp)
+      static void        skipToQuote( const std::string& text, std::size_t& pos );
+      static std::string parseValue( const std::string& text, std::size_t& pos );
+
+   private:
+
+      std::map<std::string, std::string> mTemplates;
 };

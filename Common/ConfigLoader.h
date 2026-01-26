@@ -12,30 +12,32 @@
  */
 class Config
 {
-public:
+   public:
 
-// Database connection / output settings
-    static std::string Database;
-    static std::string Host;      // default: "127.0.0.1"
-    static std::string Output;
-    static std::string Password;
-    static int32_t     Port;      // default: 3306
-    static std::string User;
+      // Database connection / output settings
+      static std::string Database;
+      static std::string Host; // default: "127.0.0.1"
+      static std::string Output;
+      static std::string Password;
+      static int32_t     Port; // default: 3306
+      static std::string User;
 
-    // Return a human-readable representation of the current configuration.
-    static std::string toString() {
-        std::ostringstream ss;
-        ss << "Database: '" << Config::Database << "', Host: '" << Config::Host << "', Output: '" << Config::Output << "', User: '" << Config::User << "'";
-        return ss.str();
-    }
+      // Return a human-readable representation of the current configuration.
+      static std::string toString()
+      {
+         std::ostringstream ss;
+         ss << "Database: '" << Config::Database << "', Host: '" << Config::Host << "', Output: '" << Config::Output << "', User: '"
+            << Config::User << "'";
+         return ss.str();
+      }
 
-private:
+   private:
 
-    // Prevent instantiation — this class is only a static holder.
-    Config() = delete;
-    ~Config() = delete;
-    Config(const Config&) = delete;
-    Config& operator=(const Config&) = delete;
+      // Prevent instantiation — this class is only a static holder.
+      Config()                           = delete;
+      ~Config()                          = delete;
+      Config( const Config& )            = delete;
+      Config& operator=( const Config& ) = delete;
 };
 
 /**
@@ -46,19 +48,19 @@ private:
  */
 class ConfigLoader
 {
-public:
+   public:
 
-    explicit ConfigLoader( std::string filename );
-    ~ConfigLoader() = default;
+      explicit ConfigLoader( std::string filename );
+      ~ConfigLoader() = default;
 
-    // Load configuration from file. Returns true if the file existed and was loaded.
-    // May throw std::runtime_error on parse errors or I/O failures.
-    bool load();
+      // Load configuration from file. Returns true if the file existed and was loaded.
+      // May throw std::runtime_error on parse errors or I/O failures.
+      bool load();
 
-    // Store current configuration to file. May throw on I/O errors.
-    void store() const;
+      // Store current configuration to file. May throw on I/O errors.
+      void store() const;
 
-private:
+   private:
 
-    std::string mFilename;
+      std::string mFilename;
 };
